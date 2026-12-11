@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" id="metaThemeColor" content="#E8EFF6">
+    <title>Mewarnai Gambar — EDUCTIVE</title>
+    <script>
+        (function () {
+            try {
+                var savedTheme = sessionStorage.getItem('eductive_session_theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                    var meta = document.getElementById('metaThemeColor');
+                    if (meta) meta.setAttribute('content', savedTheme === 'dark' ? '#0F172A' : '#E8EFF6');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/eductive.css">
+</head>
+<body class="kids-body">
+
+<header class="kids-topbar">
+    <div class="kids-topbar-inner">
+        <a href="/" class="brand-pill">
+            <span class="brand-badge" aria-hidden="true">★</span>
+            <span>
+                EDUCTIVE
+                <small class="brand-sub">Edukasi &amp; Permainan Anak</small>
+            </span>
+        </a>
+
+        <nav class="topbar-status" aria-label="Navigasi Utama">
+            <a href="/karakter" class="stat-chip chip-avatar" title="Atur Karakter Chibi">
+                <canvas id="topbarChibiCanvas" width="48" height="56" class="pixelated topbar-chibi-canvas"></canvas>
+                <span>Karakter</span>
+            </a>
+
+            <span class="stat-chip" id="topbarPoints" aria-live="polite">
+                <span aria-hidden="true">⭐</span>
+                <span id="topbarPointsValue">0</span>
+                <span class="chip-unit">Bintang</span>
+            </span>
+
+            <button type="button" id="themeToggleBtn" class="btn-kid btn-white btn-sm" aria-label="Ganti Tema Terang atau Gelap">
+                🌙 Gelap
+            </button>
+
+            <button type="button" id="audioToggleBtn" class="btn-kid btn-white btn-sm" aria-label="Atur Suara">
+                🔊 Suara
+            </button>
+
+                            <a href="/room" class="btn-kid btn-sun btn-sm">🎮 Room</a>
+            
+                    </nav>
+    </div>
+</header>
+
+<main class="kids-container">
+    <!-- Title & Template Selector strictly OUTSIDE the coloring canvas -->
+<div class="kid-card page-header-card">
+    <div>
+        <h1 style="margin:0;color:var(--accent-coral);font-size:clamp(1.3rem, 2.8vw, 1.75rem);">🖍️ Mewarnai Gambar</h1>
+        <p class="muted-copy" style="margin:4px 0 0;font-size:0.92rem;">Pilih warna kesukaanmu lalu ketuk bagian gambar untuk mewarnainya.</p>
+    </div>
+    <div class="page-header-actions">
+                <button
+            type="button"
+            class="btn-kid btn-sm tpl-btn btn-sun"
+            data-asset="/assets/svg/coloring/kamar-eductive.svg"
+            data-title="Kamar Ceria EDUCTIVE"
+        >
+            🖼️ Kamar Ceria EDUCTIVE        </button>
+                <button
+            type="button"
+            class="btn-kid btn-sm tpl-btn btn-white"
+            data-asset="/assets/svg/coloring/perahu-kapuas.svg"
+            data-title="Perahu Wisata Sungai Kapuas"
+        >
+            🖼️ Perahu Wisata Sungai Kapuas        </button>
+                <button
+            type="button"
+            class="btn-kid btn-sm tpl-btn btn-white"
+            data-asset="/assets/svg/coloring/tugu-khatulistiwa.svg"
+            data-title="Tugu Khatulistiwa Pontianak"
+        >
+            🖼️ Tugu Khatulistiwa Pontianak        </button>
+                <a href="/room" class="btn-kid btn-white btn-sm">⬅️ Room</a>
+    </div>
+</div>
+
+<div class="mobile-guide-strip" role="note">
+    <span>📱 <strong>Tips HP / iPhone:</strong> Ketuk warna pada palet, lalu ketuk langsung area putih di gambar untuk mewarnai.</span>
+</div>
+
+<div class="coloring-workspace">
+    <div class="svg-canvas-box" id="svgCanvasBox" aria-label="Kanvas Gambar Mewarnai">
+        <p class="muted-copy">Memuat kanvas gambar...</p>
+    </div>
+
+    <div class="kid-card">
+        <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <canvas id="coloringChibi" width="96" height="112" class="pixelated helper-chibi-canvas"></canvas>
+            <div>
+                <strong style="display:block;">Palet Warna Lembut</strong>
+                <small id="coloredCountText" class="muted-copy" style="font-weight:700;">0 bagian diwarnai</small>
+            </div>
+        </div>
+
+        <div class="palette-grid" id="paletteGrid"></div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px;">
+            <button type="button" id="undoBtn" class="btn-kid btn-white btn-sm">↩️ Mundur</button>
+            <button type="button" id="resetColorBtn" class="btn-kid btn-white btn-sm">🧹 Hapus</button>
+        </div>
+
+        <div id="coloringHint" style="margin-top:10px;font-weight:700;font-size:0.9rem;color:var(--accent-sun-text);min-height:20px;" aria-live="polite"></div>
+
+        <button type="button" id="downloadArtBtn" class="btn-kid btn-primary" style="width:100%;margin-top:6px;">
+            📥 Unduh Gambarku
+        </button>
+
+        <button type="button" id="finishColorBtn" class="btn-kid btn-mint" style="width:100%;margin-top:10px;">
+            ⭐ Simpan Karya &amp; Ambil Bintang
+        </button>
+    </div>
+</div>
+</main>
+
+<footer class="kids-footer">
+    <div class="kids-footer-inner">
+        <span><strong>EDUCTIVE</strong> • Media Edukasi Anak • Berjalan lokal selama sesi tanpa database</span>
+        <div class="kids-footer-links">
+            <a href="/">Beranda</a>
+            <a href="/karakter">Karakter</a>
+            <a href="/room">Room Permainan</a>
+        </div>
+    </div>
+</footer>
+
+<!-- Post-Game Result Modal (non-judgmental, no "Selesai" wording) -->
+<div class="celebrate-overlay" id="celebrateOverlay" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">
+    <div class="celebrate-box">
+        <canvas id="celebrateChibi" width="96" height="112" class="pixelated modal-chibi-canvas"></canvas>
+        <h2 id="celebrateTitle" class="modal-title-primary">Hebat Sekali!</h2>
+        <p id="celebrateText" class="modal-body-text"></p>
+        <div id="celebrateStats" class="modal-badges-wrap"></div>
+        <div id="celebrateBadges" class="modal-badges-wrap"></div>
+        <div class="modal-actions-row">
+            <button type="button" class="btn-kid btn-mint" id="celebrateReplayBtn">✨ Main Lagi</button>
+            <a href="/room" class="btn-kid btn-sun">🎮 Kembali ke Room</a>
+        </div>
+    </div>
+</div>
+
+<!-- Friendly Guidance / Try-Again Modal -->
+<div class="celebrate-overlay" id="noticeOverlay" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+    <div class="celebrate-box notice-box">
+        <div id="noticeEmoji" class="notice-emoji" aria-hidden="true">💡</div>
+        <h2 id="noticeTitle" class="modal-title-warm">Yuk Coba Lagi!</h2>
+        <p id="noticeText" class="modal-body-text"></p>
+        <div id="noticeHint" class="notice-hint-box" style="display:none;"></div>
+        <div class="modal-actions-row">
+            <button type="button" class="btn-kid btn-sun" id="noticePrimaryBtn">👍 Oke, Coba Lagi</button>
+            <a href="/room" class="btn-kid btn-white" id="noticeRoomLink" style="display:none;">🎮 Kembali ke Room</a>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/js/eductive-state.js"></script>
+<script src="/assets/js/eductive-audio.js"></script>
+<script src="/assets/js/chibi-pixel.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const state = EductiveState.get();
+    const ptEl = document.getElementById('topbarPointsValue');
+    if (ptEl) ptEl.textContent = String(state.stars || 0);
+
+    // Light / Dark Theme Toggle
+    const themeBtn = document.getElementById('themeToggleBtn');
+    const metaTheme = document.getElementById('metaThemeColor');
+    const applyTheme = (mode) => {
+        const theme = EductiveState.setTheme(mode);
+        document.documentElement.setAttribute('data-theme', theme);
+        if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0F172A' : '#E8EFF6');
+        if (themeBtn) {
+            themeBtn.textContent = theme === 'dark' ? '☀️ Terang' : '🌙 Gelap';
+            themeBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+        }
+    };
+    applyTheme(EductiveState.getTheme());
+    if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+            const next = EductiveState.getTheme() === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            EductiveAudio.sfx.pop();
+        });
+    }
+
+    const toggleBtn = document.getElementById('audioToggleBtn');
+    if (toggleBtn) {
+        const refreshAudioBtn = () => {
+            const muted = EductiveAudio.isMuted();
+            toggleBtn.textContent = muted ? '🔇 Senyap' : '🔊 Suara';
+            toggleBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+        };
+        refreshAudioBtn();
+        toggleBtn.addEventListener('click', () => {
+            EductiveAudio.setMuted(!EductiveAudio.isMuted());
+            refreshAudioBtn();
+            if (!EductiveAudio.isMuted()) EductiveAudio.sfx.pop();
+        });
+    }
+
+    const topCanvas = document.getElementById('topbarChibiCanvas');
+    if (topCanvas && window.EductiveChibi) {
+        window.topbarChibi = EductiveChibi.mount(topCanvas, state.avatar, { state: 'idle' });
+    }
+
+    const celebrateOverlay = document.getElementById('celebrateOverlay');
+    const replayBtn = document.getElementById('celebrateReplayBtn');
+    if (replayBtn) {
+        replayBtn.addEventListener('click', () => {
+            celebrateOverlay.classList.remove('show');
+        });
+    }
+
+    const noticeOverlay = document.getElementById('noticeOverlay');
+    const noticeBtn = document.getElementById('noticePrimaryBtn');
+    if (noticeBtn) {
+        noticeBtn.addEventListener('click', () => {
+            noticeOverlay.classList.remove('show');
+        });
+    }
+
+    if (noticeOverlay) {
+        noticeOverlay.addEventListener('click', (e) => {
+            if (e.target === noticeOverlay) {
+                noticeOverlay.classList.remove('show');
+                if (typeof window._activeNoticeClose === 'function') {
+                    window._activeNoticeClose();
+                    window._activeNoticeClose = null;
+                }
+            }
+        });
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && noticeOverlay && noticeOverlay.classList.contains('show')) {
+            noticeOverlay.classList.remove('show');
+            if (typeof window._activeNoticeClose === 'function') {
+                window._activeNoticeClose();
+                window._activeNoticeClose = null;
+            }
+        }
+    });
+});
+
+window.refreshTopbarState = function () {
+    const state = EductiveState.get();
+    const ptEl = document.getElementById('topbarPointsValue');
+    if (ptEl) ptEl.textContent = String(state.stars || 0);
+    if (window.topbarChibi) {
+        window.topbarChibi.setConfig(state.avatar);
+    }
+};
+
+window.showEductiveCelebration = function (title, text, totalStars, newBadges, onReplay, statsList) {
+    window.refreshTopbarState();
+    if (typeof totalStars === 'number') {
+        const ptEl = document.getElementById('topbarPointsValue');
+        if (ptEl) ptEl.textContent = String(totalStars);
+    }
+
+    const overlay = document.getElementById('celebrateOverlay');
+    document.getElementById('celebrateTitle').textContent = title || 'Hebat Sekali!';
+    document.getElementById('celebrateText').textContent = text || '';
+
+    const statsWrap = document.getElementById('celebrateStats');
+    statsWrap.innerHTML = '';
+    if (Array.isArray(statsList)) {
+        statsList.forEach((txt) => {
+            const pill = document.createElement('span');
+            pill.className = 'stat-chip';
+            pill.textContent = txt;
+            statsWrap.appendChild(pill);
+        });
+    }
+
+    const badgesWrap = document.getElementById('celebrateBadges');
+    badgesWrap.innerHTML = '';
+    if (Array.isArray(newBadges) && newBadges.length > 0) {
+        newBadges.forEach((b) => {
+            const pill = document.createElement('span');
+            pill.className = 'stat-chip mint';
+            pill.textContent = `${b.icon || '🏅'} Lencana Baru: ${b.name}`;
+            badgesWrap.appendChild(pill);
+        });
+    }
+
+    const cCanvas = document.getElementById('celebrateChibi');
+    if (cCanvas) {
+        EductiveChibi.mount(cCanvas, EductiveState.getAvatar(), { state: 'jump' });
+    }
+
+    const replayBtn = document.getElementById('celebrateReplayBtn');
+    replayBtn.onclick = () => {
+        overlay.classList.remove('show');
+        if (typeof onReplay === 'function') onReplay();
+    };
+
+    EductiveAudio.sfx.win();
+    overlay.classList.add('show');
+};
+
+window.showEductiveNotice = function (options) {
+    const opts = options || {};
+    const overlay = document.getElementById('noticeOverlay');
+    document.getElementById('noticeEmoji').textContent = opts.emoji || '💡';
+    document.getElementById('noticeTitle').textContent = opts.title || 'Yuk Coba Lagi!';
+    document.getElementById('noticeText').textContent = opts.text || '';
+
+    const hintEl = document.getElementById('noticeHint');
+    if (opts.hint) {
+        hintEl.textContent = opts.hint;
+        hintEl.style.display = 'block';
+    } else {
+        hintEl.style.display = 'none';
+    }
+
+    const roomLink = document.getElementById('noticeRoomLink');
+    roomLink.style.display = opts.showRoomButton ? 'inline-flex' : 'none';
+
+    const primaryBtn = document.getElementById('noticePrimaryBtn');
+    primaryBtn.textContent = opts.buttonLabel || '👍 Oke, Coba Lagi';
+
+    window._activeNoticeClose = typeof opts.onClose === 'function' ? opts.onClose : null;
+    primaryBtn.onclick = () => {
+        overlay.classList.remove('show');
+        if (typeof opts.onClose === 'function') {
+            opts.onClose();
+        }
+        window._activeNoticeClose = null;
+    };
+
+    overlay.classList.add('show');
+    primaryBtn.focus();
+};
+</script>
+<script>
+const COLORS = [
+    '#D46B73', '#DF8A4E', '#DFAD3F', '#65B588', '#439B76',
+    '#4C9AC2', '#3B6CB0', '#7764AD', '#D46B9C', '#9E6BB5',
+    '#8C5A3C', '#EEDB9C', '#B6D9EA', '#94A3B8', '#FFFFFF'
+];
+
+let selectedColor = COLORS[0];
+let historyStack = [];
+let coloredRegions = new Set();
+let coloringChibi = null;
+
+function updateRegionCounter() {
+    document.getElementById('coloredCountText').textContent = `${coloredRegions.size} bagian diwarnai`;
+}
+
+function recomputeColoredRegions() {
+    coloredRegions.clear();
+    document.querySelectorAll('#svgCanvasBox .colorable').forEach((el) => {
+        const fill = (el.getAttribute('fill') || '#FFFFFF').toUpperCase();
+        if (fill !== '#FFFFFF') {
+            coloredRegions.add(el.dataset.regionId);
+        }
+    });
+    updateRegionCounter();
+}
+
+function clearCanvasColors() {
+    document.querySelectorAll('#svgCanvasBox .colorable').forEach((el) => el.setAttribute('fill', '#FFFFFF'));
+    historyStack = [];
+    coloredRegions.clear();
+    updateRegionCounter();
+    document.getElementById('coloringHint').textContent = '';
+}
+
+async function loadSvgTemplate(url) {
+    const box = document.getElementById('svgCanvasBox');
+    historyStack = [];
+    coloredRegions.clear();
+    updateRegionCounter();
+    document.getElementById('coloringHint').textContent = '';
+
+    const res = await fetch(url);
+    const svgText = await res.text();
+    box.innerHTML = svgText;
+
+    // Ensure no <text> ever renders inside the coloring canvas
+    box.querySelectorAll('text').forEach((t) => t.remove());
+
+    const regions = box.querySelectorAll('.colorable');
+    regions.forEach((el, idx) => {
+        el.dataset.regionId = String(idx);
+        el.addEventListener('click', () => {
+            const prevFill = el.getAttribute('fill') || '#FFFFFF';
+            historyStack.push({ el, prevFill });
+            el.setAttribute('fill', selectedColor);
+            recomputeColoredRegions();
+            document.getElementById('coloringHint').textContent = '';
+            EductiveAudio.sfx.paint();
+            if (coloringChibi && coloredRegions.size > 0 && coloredRegions.size % 4 === 0) {
+                coloringChibi.celebrate(900);
+            }
+        });
+    });
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    coloringChibi = EductiveChibi.mount('coloringChibi', EductiveState.getAvatar(), { state: 'idle' });
+
+    const paletteGrid = document.getElementById('paletteGrid');
+    COLORS.forEach((hex, i) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'swatch-btn' + (i === 0 ? ' active' : '');
+        btn.style.background = hex;
+        btn.title = hex === '#FFFFFF' ? 'Penghapus / Putih' : hex;
+        btn.setAttribute('aria-label', hex === '#FFFFFF' ? 'Penghapus Putih' : 'Warna ' + hex);
+        btn.addEventListener('click', () => {
+            document.querySelectorAll('.swatch-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            selectedColor = hex;
+            EductiveAudio.sfx.pop();
+        });
+        paletteGrid.appendChild(btn);
+    });
+
+    const tplBtns = document.querySelectorAll('.tpl-btn');
+    tplBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            tplBtns.forEach((b) => { b.classList.remove('btn-sun'); b.classList.add('btn-white'); });
+            btn.classList.remove('btn-white');
+            btn.classList.add('btn-sun');
+            loadSvgTemplate(btn.dataset.asset);
+            EductiveAudio.sfx.pop();
+        });
+    });
+
+    if (tplBtns.length > 0) {
+        loadSvgTemplate(tplBtns[0].dataset.asset);
+    }
+
+    document.getElementById('undoBtn').addEventListener('click', () => {
+        const last = historyStack.pop();
+        if (!last) return;
+        last.el.setAttribute('fill', last.prevFill);
+        recomputeColoredRegions();
+        EductiveAudio.sfx.pop();
+    });
+
+    document.getElementById('resetColorBtn').addEventListener('click', () => {
+        clearCanvasColors();
+        EductiveAudio.sfx.pop();
+    });
+
+    document.getElementById('downloadArtBtn').addEventListener('click', () => {
+        const svgEl = document.querySelector('#svgCanvasBox svg');
+        if (!svgEl) return;
+        const cloned = svgEl.cloneNode(true);
+        cloned.setAttribute('width', '900');
+        cloned.setAttribute('height', '630');
+        const xml = new XMLSerializer().serializeToString(cloned);
+        const svgBlob = new Blob([xml], { type: 'image/svg+xml;charset=utf-8' });
+        const url = URL.createObjectURL(svgBlob);
+        const img = new Image();
+        img.onload = () => {
+            const canvas = document.createElement('canvas');
+            canvas.width = 900;
+            canvas.height = 630;
+            const ctx = canvas.getContext('2d');
+            ctx.fillStyle = '#FFFFFF';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            URL.revokeObjectURL(url);
+            const link = document.createElement('a');
+            link.download = 'karya-eductive.png';
+            link.href = canvas.toDataURL('image/png');
+            link.click();
+        };
+        img.src = url;
+    });
+
+    document.getElementById('finishColorBtn').addEventListener('click', () => {
+        if (coloredRegions.size < 3) {
+            EductiveAudio.sfx.wrong();
+            document.getElementById('coloringHint').textContent = 'Yuk warnai minimal 3 bagian gambar dulu agar karyamu makin ceria!';
+            return;
+        }
+        const parts = coloredRegions.size;
+        const earned = Math.min(30, 10 + parts * 2);
+        const res = EductiveState.recordGameResult('coloring', earned, true);
+        coloringChibi.celebrate(2000);
+        window.showEductiveCelebration(
+            '🎨 Karyamu Indah Sekali!',
+            'Terima kasih sudah berkreasi dengan warna-warna lembut!',
+            res.stars,
+            res.newBadges,
+            () => clearCanvasColors(),
+            [`🖍️ ${parts} Bagian Diwarnai`, `⭐ +${earned} Bintang`]
+        );
+    });
+});
+</script>
+</body>
+</html>

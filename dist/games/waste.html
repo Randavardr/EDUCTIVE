@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" id="metaThemeColor" content="#E8EFF6">
+    <title>Memilah Sampah — EDUCTIVE</title>
+    <script>
+        (function () {
+            try {
+                var savedTheme = sessionStorage.getItem('eductive_session_theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                    var meta = document.getElementById('metaThemeColor');
+                    if (meta) meta.setAttribute('content', savedTheme === 'dark' ? '#0F172A' : '#E8EFF6');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/eductive.css">
+</head>
+<body class="kids-body">
+
+<header class="kids-topbar">
+    <div class="kids-topbar-inner">
+        <a href="/" class="brand-pill">
+            <span class="brand-badge" aria-hidden="true">★</span>
+            <span>
+                EDUCTIVE
+                <small class="brand-sub">Edukasi &amp; Permainan Anak</small>
+            </span>
+        </a>
+
+        <nav class="topbar-status" aria-label="Navigasi Utama">
+            <a href="/karakter" class="stat-chip chip-avatar" title="Atur Karakter Chibi">
+                <canvas id="topbarChibiCanvas" width="48" height="56" class="pixelated topbar-chibi-canvas"></canvas>
+                <span>Karakter</span>
+            </a>
+
+            <span class="stat-chip" id="topbarPoints" aria-live="polite">
+                <span aria-hidden="true">⭐</span>
+                <span id="topbarPointsValue">0</span>
+                <span class="chip-unit">Bintang</span>
+            </span>
+
+            <button type="button" id="themeToggleBtn" class="btn-kid btn-white btn-sm" aria-label="Ganti Tema Terang atau Gelap">
+                🌙 Gelap
+            </button>
+
+            <button type="button" id="audioToggleBtn" class="btn-kid btn-white btn-sm" aria-label="Atur Suara">
+                🔊 Suara
+            </button>
+
+                            <a href="/room" class="btn-kid btn-sun btn-sm">🎮 Room</a>
+            
+                    </nav>
+    </div>
+</header>
+
+<main class="kids-container">
+    <div class="kid-card page-header-card">
+    <div>
+        <h1 style="margin:0;color:var(--accent-mint);font-size:clamp(1.3rem, 2.8vw, 1.75rem);">♻️ Memilah Sampah Ceria</h1>
+        <p class="muted-copy" style="margin:4px 0 0;font-size:0.92rem;">Pisahkan sampah ke 4 tempat sampah warna-warni agar lingkungan selalu bersih!</p>
+    </div>
+    <div class="page-header-actions">
+        <span class="stat-chip mint">Benar: <span id="wasteScore">0</span> ⭐</span>
+        <span class="stat-chip">Sisa: <span id="wasteLeft">0</span></span>
+        <button type="button" id="showWasteGuideBtn" class="btn-kid btn-white btn-sm">📖 Panduan</button>
+        <button type="button" id="resetWasteBtn" class="btn-kid btn-white btn-sm">🔄 Ulangi</button>
+        <a href="/room" class="btn-kid btn-white btn-sm">⬅️ Room</a>
+    </div>
+</div>
+
+<!-- Pre-Game Instructions Screen -->
+<div id="wasteIntro" class="kid-card" style="text-align:center;">
+    <canvas id="wasteIntroChibi" width="96" height="112" class="pixelated hero-chibi-canvas" style="margin:0 auto;"></canvas>
+    <h2 style="margin:8px 0 6px;color:var(--accent-mint);font-size:1.35rem;">Cara Bermain Pilah Sampah</h2>
+    <p class="muted-copy" style="margin:0 auto 12px;max-width:620px;font-size:0.95rem;line-height:1.5;">
+        <strong>Di HP / iPhone / Tablet:</strong> Ketuk gambar sampah lalu ketuk salah satu tempat sampah di bawah (atau seret langsung).<br>
+        Kenali 4 kategori tempat sampah berikut sebelum memulai:
+    </p>
+
+    <div class="waste-guide-grid">
+                <div class="waste-guide-card bin-organic">
+            <div style="font-size:1.65rem;margin-bottom:4px;" aria-hidden="true">🍏</div>
+            <strong style="display:block;font-size:1rem;">Organik (Hijau)</strong>
+            <p class="muted-copy" style="margin:4px 0;font-size:0.86rem;line-height:1.4;">Sisa makanan, buah, sayur, dan daun kering</p>
+            <small class="muted-copy" style="display:block;font-size:0.8rem;font-weight:800;">Contoh: kulit pisang, sisa roti, daun gugur</small>
+        </div>
+                <div class="waste-guide-card bin-inorganic">
+            <div style="font-size:1.65rem;margin-bottom:4px;" aria-hidden="true">🧴</div>
+            <strong style="display:block;font-size:1rem;">Anorganik (Kuning)</strong>
+            <p class="muted-copy" style="margin:4px 0;font-size:0.86rem;line-height:1.4;">Plastik, kaleng logam, dan kemasan minuman</p>
+            <small class="muted-copy" style="display:block;font-size:0.8rem;font-weight:800;">Contoh: botol plastik, kaleng, sedotan</small>
+        </div>
+                <div class="waste-guide-card bin-paper">
+            <div style="font-size:1.65rem;margin-bottom:4px;" aria-hidden="true">📦</div>
+            <strong style="display:block;font-size:1rem;">Kertas (Biru)</strong>
+            <p class="muted-copy" style="margin:4px 0;font-size:0.86rem;line-height:1.4;">Kardus, koran, buku bekas, dan kertas lipat</p>
+            <small class="muted-copy" style="display:block;font-size:0.8rem;font-weight:800;">Contoh: kardus bekas, koran lama, kotak susu</small>
+        </div>
+                <div class="waste-guide-card bin-hazardous">
+            <div style="font-size:1.65rem;margin-bottom:4px;" aria-hidden="true">🔋</div>
+            <strong style="display:block;font-size:1rem;">B3 / Khusus (Merah)</strong>
+            <p class="muted-copy" style="margin:4px 0;font-size:0.86rem;line-height:1.4;">Benda berbahaya, baterai, lampu, dan kaca tajam</p>
+            <small class="muted-copy" style="display:block;font-size:0.8rem;font-weight:800;">Contoh: baterai bekas, bohlam, pecahan kaca</small>
+        </div>
+            </div>
+
+    <button type="button" id="startWasteBtn" class="btn-kid btn-mint" style="font-size:1.05rem;padding:11px 26px;margin-top:6px;">
+        🚀 Mulai Pilah Sampah!
+    </button>
+</div>
+
+<!-- Active Waste Sorting Play Area -->
+<div id="wastePlay" class="kid-card" style="text-align:center;display:none;">
+    <div class="mobile-guide-strip" style="margin-bottom:12px;text-align:left;" role="note">
+        <span>📱 <strong>Tips HP / iPhone:</strong> Ketuk satu gambar sampah di kotak, lalu ketuk salah satu dari 4 tempat sampah di bawah (atau seret langsung).</span>
+    </div>
+
+    <div style="display:flex;align-items:center;justify-content:center;gap:12px;flex-wrap:wrap;margin-bottom:12px;">
+        <canvas id="wasteChibi" width="96" height="112" class="pixelated helper-chibi-canvas"></canvas>
+        <div class="speech-bubble" id="wasteFeedback" style="margin:0;max-width:540px;" aria-live="polite">
+            "Ayo pilih atau seret sampah di bawah ke tempat sampah yang tepat ya!"
+        </div>
+    </div>
+
+    <!-- Active Draggable / Selectable Items Tray -->
+    <div id="wasteTray" class="waste-tray"></div>
+
+    <!-- 4 Improved Color-Coded Illustrated Bin Cards -->
+    <div class="waste-bins">
+                <button
+            type="button"
+            class="waste-bin bin-organic"
+            data-bin="organic"
+            data-bin-label="Organik (Hijau)"
+        >
+            <div class="waste-bin-lid">
+                <span>Hijau</span>
+            </div>
+            <div class="waste-bin-body">
+                <div class="waste-bin-icon-badge" aria-hidden="true">🍏</div>
+                <div class="waste-bin-title">Organik</div>
+                <div class="waste-bin-desc">Sisa makanan, buah, sayur, dan daun kering</div>
+            </div>
+        </button>
+                <button
+            type="button"
+            class="waste-bin bin-inorganic"
+            data-bin="inorganic"
+            data-bin-label="Anorganik (Kuning)"
+        >
+            <div class="waste-bin-lid">
+                <span>Kuning</span>
+            </div>
+            <div class="waste-bin-body">
+                <div class="waste-bin-icon-badge" aria-hidden="true">🧴</div>
+                <div class="waste-bin-title">Anorganik</div>
+                <div class="waste-bin-desc">Plastik, kaleng logam, dan kemasan minuman</div>
+            </div>
+        </button>
+                <button
+            type="button"
+            class="waste-bin bin-paper"
+            data-bin="paper"
+            data-bin-label="Kertas (Biru)"
+        >
+            <div class="waste-bin-lid">
+                <span>Biru</span>
+            </div>
+            <div class="waste-bin-body">
+                <div class="waste-bin-icon-badge" aria-hidden="true">📦</div>
+                <div class="waste-bin-title">Kertas</div>
+                <div class="waste-bin-desc">Kardus, koran, buku bekas, dan kertas lipat</div>
+            </div>
+        </button>
+                <button
+            type="button"
+            class="waste-bin bin-hazardous"
+            data-bin="hazardous"
+            data-bin-label="B3 / Khusus (Merah)"
+        >
+            <div class="waste-bin-lid">
+                <span>Merah</span>
+            </div>
+            <div class="waste-bin-body">
+                <div class="waste-bin-icon-badge" aria-hidden="true">🔋</div>
+                <div class="waste-bin-title">B3 / Khusus</div>
+                <div class="waste-bin-desc">Benda berbahaya, baterai, lampu, dan kaca tajam</div>
+            </div>
+        </button>
+            </div>
+</div>
+</main>
+
+<footer class="kids-footer">
+    <div class="kids-footer-inner">
+        <span><strong>EDUCTIVE</strong> • Media Edukasi Anak • Berjalan lokal selama sesi tanpa database</span>
+        <div class="kids-footer-links">
+            <a href="/">Beranda</a>
+            <a href="/karakter">Karakter</a>
+            <a href="/room">Room Permainan</a>
+        </div>
+    </div>
+</footer>
+
+<!-- Post-Game Result Modal (non-judgmental, no "Selesai" wording) -->
+<div class="celebrate-overlay" id="celebrateOverlay" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">
+    <div class="celebrate-box">
+        <canvas id="celebrateChibi" width="96" height="112" class="pixelated modal-chibi-canvas"></canvas>
+        <h2 id="celebrateTitle" class="modal-title-primary">Hebat Sekali!</h2>
+        <p id="celebrateText" class="modal-body-text"></p>
+        <div id="celebrateStats" class="modal-badges-wrap"></div>
+        <div id="celebrateBadges" class="modal-badges-wrap"></div>
+        <div class="modal-actions-row">
+            <button type="button" class="btn-kid btn-mint" id="celebrateReplayBtn">✨ Main Lagi</button>
+            <a href="/room" class="btn-kid btn-sun">🎮 Kembali ke Room</a>
+        </div>
+    </div>
+</div>
+
+<!-- Friendly Guidance / Try-Again Modal -->
+<div class="celebrate-overlay" id="noticeOverlay" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+    <div class="celebrate-box notice-box">
+        <div id="noticeEmoji" class="notice-emoji" aria-hidden="true">💡</div>
+        <h2 id="noticeTitle" class="modal-title-warm">Yuk Coba Lagi!</h2>
+        <p id="noticeText" class="modal-body-text"></p>
+        <div id="noticeHint" class="notice-hint-box" style="display:none;"></div>
+        <div class="modal-actions-row">
+            <button type="button" class="btn-kid btn-sun" id="noticePrimaryBtn">👍 Oke, Coba Lagi</button>
+            <a href="/room" class="btn-kid btn-white" id="noticeRoomLink" style="display:none;">🎮 Kembali ke Room</a>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/js/eductive-state.js"></script>
+<script src="/assets/js/eductive-audio.js"></script>
+<script src="/assets/js/chibi-pixel.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const state = EductiveState.get();
+    const ptEl = document.getElementById('topbarPointsValue');
+    if (ptEl) ptEl.textContent = String(state.stars || 0);
+
+    // Light / Dark Theme Toggle
+    const themeBtn = document.getElementById('themeToggleBtn');
+    const metaTheme = document.getElementById('metaThemeColor');
+    const applyTheme = (mode) => {
+        const theme = EductiveState.setTheme(mode);
+        document.documentElement.setAttribute('data-theme', theme);
+        if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0F172A' : '#E8EFF6');
+        if (themeBtn) {
+            themeBtn.textContent = theme === 'dark' ? '☀️ Terang' : '🌙 Gelap';
+            themeBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+        }
+    };
+    applyTheme(EductiveState.getTheme());
+    if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+            const next = EductiveState.getTheme() === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            EductiveAudio.sfx.pop();
+        });
+    }
+
+    const toggleBtn = document.getElementById('audioToggleBtn');
+    if (toggleBtn) {
+        const refreshAudioBtn = () => {
+            const muted = EductiveAudio.isMuted();
+            toggleBtn.textContent = muted ? '🔇 Senyap' : '🔊 Suara';
+            toggleBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+        };
+        refreshAudioBtn();
+        toggleBtn.addEventListener('click', () => {
+            EductiveAudio.setMuted(!EductiveAudio.isMuted());
+            refreshAudioBtn();
+            if (!EductiveAudio.isMuted()) EductiveAudio.sfx.pop();
+        });
+    }
+
+    const topCanvas = document.getElementById('topbarChibiCanvas');
+    if (topCanvas && window.EductiveChibi) {
+        window.topbarChibi = EductiveChibi.mount(topCanvas, state.avatar, { state: 'idle' });
+    }
+
+    const celebrateOverlay = document.getElementById('celebrateOverlay');
+    const replayBtn = document.getElementById('celebrateReplayBtn');
+    if (replayBtn) {
+        replayBtn.addEventListener('click', () => {
+            celebrateOverlay.classList.remove('show');
+        });
+    }
+
+    const noticeOverlay = document.getElementById('noticeOverlay');
+    const noticeBtn = document.getElementById('noticePrimaryBtn');
+    if (noticeBtn) {
+        noticeBtn.addEventListener('click', () => {
+            noticeOverlay.classList.remove('show');
+        });
+    }
+
+    if (noticeOverlay) {
+        noticeOverlay.addEventListener('click', (e) => {
+            if (e.target === noticeOverlay) {
+                noticeOverlay.classList.remove('show');
+                if (typeof window._activeNoticeClose === 'function') {
+                    window._activeNoticeClose();
+                    window._activeNoticeClose = null;
+                }
+            }
+        });
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && noticeOverlay && noticeOverlay.classList.contains('show')) {
+            noticeOverlay.classList.remove('show');
+            if (typeof window._activeNoticeClose === 'function') {
+                window._activeNoticeClose();
+                window._activeNoticeClose = null;
+            }
+        }
+    });
+});
+
+window.refreshTopbarState = function () {
+    const state = EductiveState.get();
+    const ptEl = document.getElementById('topbarPointsValue');
+    if (ptEl) ptEl.textContent = String(state.stars || 0);
+    if (window.topbarChibi) {
+        window.topbarChibi.setConfig(state.avatar);
+    }
+};
+
+window.showEductiveCelebration = function (title, text, totalStars, newBadges, onReplay, statsList) {
+    window.refreshTopbarState();
+    if (typeof totalStars === 'number') {
+        const ptEl = document.getElementById('topbarPointsValue');
+        if (ptEl) ptEl.textContent = String(totalStars);
+    }
+
+    const overlay = document.getElementById('celebrateOverlay');
+    document.getElementById('celebrateTitle').textContent = title || 'Hebat Sekali!';
+    document.getElementById('celebrateText').textContent = text || '';
+
+    const statsWrap = document.getElementById('celebrateStats');
+    statsWrap.innerHTML = '';
+    if (Array.isArray(statsList)) {
+        statsList.forEach((txt) => {
+            const pill = document.createElement('span');
+            pill.className = 'stat-chip';
+            pill.textContent = txt;
+            statsWrap.appendChild(pill);
+        });
+    }
+
+    const badgesWrap = document.getElementById('celebrateBadges');
+    badgesWrap.innerHTML = '';
+    if (Array.isArray(newBadges) && newBadges.length > 0) {
+        newBadges.forEach((b) => {
+            const pill = document.createElement('span');
+            pill.className = 'stat-chip mint';
+            pill.textContent = `${b.icon || '🏅'} Lencana Baru: ${b.name}`;
+            badgesWrap.appendChild(pill);
+        });
+    }
+
+    const cCanvas = document.getElementById('celebrateChibi');
+    if (cCanvas) {
+        EductiveChibi.mount(cCanvas, EductiveState.getAvatar(), { state: 'jump' });
+    }
+
+    const replayBtn = document.getElementById('celebrateReplayBtn');
+    replayBtn.onclick = () => {
+        overlay.classList.remove('show');
+        if (typeof onReplay === 'function') onReplay();
+    };
+
+    EductiveAudio.sfx.win();
+    overlay.classList.add('show');
+};
+
+window.showEductiveNotice = function (options) {
+    const opts = options || {};
+    const overlay = document.getElementById('noticeOverlay');
+    document.getElementById('noticeEmoji').textContent = opts.emoji || '💡';
+    document.getElementById('noticeTitle').textContent = opts.title || 'Yuk Coba Lagi!';
+    document.getElementById('noticeText').textContent = opts.text || '';
+
+    const hintEl = document.getElementById('noticeHint');
+    if (opts.hint) {
+        hintEl.textContent = opts.hint;
+        hintEl.style.display = 'block';
+    } else {
+        hintEl.style.display = 'none';
+    }
+
+    const roomLink = document.getElementById('noticeRoomLink');
+    roomLink.style.display = opts.showRoomButton ? 'inline-flex' : 'none';
+
+    const primaryBtn = document.getElementById('noticePrimaryBtn');
+    primaryBtn.textContent = opts.buttonLabel || '👍 Oke, Coba Lagi';
+
+    window._activeNoticeClose = typeof opts.onClose === 'function' ? opts.onClose : null;
+    primaryBtn.onclick = () => {
+        overlay.classList.remove('show');
+        if (typeof opts.onClose === 'function') {
+            opts.onClose();
+        }
+        window._activeNoticeClose = null;
+    };
+
+    overlay.classList.add('show');
+    primaryBtn.focus();
+};
+</script>
+<script>
+const ALL_WASTE_ITEMS = [{"id":"w1","name":"Kulit Pisang","icon":"\ud83c\udf4c","category":"organic","hint":"Kulit buah mudah membusuk menjadi kompos, jadi tempat yang tepat adalah Organik (Hijau)."},{"id":"w2","name":"Kulit Semangka","icon":"\ud83c\udf49","category":"organic","hint":"Sisa buah semangka berasal dari alam, masukkan ke tempat sampah Organik (Hijau)."},{"id":"w3","name":"Daun Kering","icon":"\ud83c\udf42","category":"organic","hint":"Daun gugur dari taman bisa diolah jadi kompos di tempat sampah Organik (Hijau)."},{"id":"w4","name":"Sisa Roti","icon":"\ud83c\udf5e","category":"organic","hint":"Sisa makanan mudah terurai sehingga masuk ke tempat sampah Organik (Hijau)."},{"id":"w5","name":"Tulang Ikan","icon":"\ud83d\udc1f","category":"organic","hint":"Sisa makanan dapur seperti tulang ikan termasuk kategori Organik (Hijau)."},{"id":"w6","name":"Cangkang Telur","icon":"\ud83e\udd5a","category":"organic","hint":"Cangkang telur bisa dijadikan pupuk alami di tempat sampah Organik (Hijau)."},{"id":"w7","name":"Botol Plastik","icon":"\ud83e\uddf4","category":"inorganic","hint":"Botol plastik sulit terurai dan bisa didaur ulang, masukkan ke Anorganik (Kuning)."},{"id":"w8","name":"Kaleng Minuman","icon":"\ud83e\udd6b","category":"inorganic","hint":"Kaleng logam bekas minuman masuk ke tempat sampah Anorganik (Kuning)."},{"id":"w9","name":"Gelas Plastik","icon":"\ud83e\udd64","category":"inorganic","hint":"Gelas plastik minuman bisa didaur ulang lewat tempat sampah Anorganik (Kuning)."},{"id":"w10","name":"Sedotan Plastik","icon":"\ud83e\uddcb","category":"inorganic","hint":"Benda berbahan plastik ringan masuk ke tempat sampah Anorganik (Kuning)."},{"id":"w11","name":"Bungkus Camilan","icon":"\ud83c\udf6c","category":"inorganic","hint":"Kemasan plastik camilan tidak mudah hancur di tanah, masukkan ke Anorganik (Kuning)."},{"id":"w12","name":"Tutup Botol Logam","icon":"\ud83e\ude99","category":"inorganic","hint":"Tutup botol logam atau plastik masuk ke kategori Anorganik (Kuning)."},{"id":"w13","name":"Kardus Bekas","icon":"\ud83d\udce6","category":"paper","hint":"Kardus bersih berbahan kertas tebal, cocok dimasukkan ke tempat sampah Kertas (Biru)."},{"id":"w14","name":"Koran Lama","icon":"\ud83d\udcf0","category":"paper","hint":"Koran bekas dapat didaur ulang menjadi kertas baru di kategori Kertas (Biru)."},{"id":"w15","name":"Buku Tulis Bekas","icon":"\ud83d\udcd3","category":"paper","hint":"Halaman buku tulis yang sudah tidak dipakai masuk ke tempat sampah Kertas (Biru)."},{"id":"w16","name":"Kertas Lipat Sisa","icon":"\ud83d\udcc4","category":"paper","hint":"Potongan kertas origami atau gambar masuk ke tempat sampah Kertas (Biru)."},{"id":"w17","name":"Kotak Susu Kertas","icon":"\ud83e\uddc3","category":"paper","hint":"Kemasan karton minuman yang sudah kosong masuk ke tempat sampah Kertas (Biru)."},{"id":"w18","name":"Baterai Bekas","icon":"\ud83d\udd0b","category":"hazardous","hint":"Baterai mengandung bahan kimia khusus, jadi harus dipisah ke tempat sampah B3 (Merah)."},{"id":"w19","name":"Lampu Bekas","icon":"\ud83d\udca1","category":"hazardous","hint":"Bohlam lampu mudah pecah dan berzat khusus, masukkan ke tempat sampah B3 (Merah)."},{"id":"w20","name":"Kaleng Semprot","icon":"\ud83e\uddef","category":"hazardous","hint":"Kaleng semprotan bertekanan termasuk bahan khusus yang masuk ke B3 (Merah)."},{"id":"w21","name":"Pecahan Kaca","icon":"\ud83e\ude9f","category":"hazardous","hint":"Pecahan kaca tajam berbahaya jika tercampur, masukkan ke tempat sampah B3 (Merah)."},{"id":"w22","name":"Obat Kedaluwarsa","icon":"\ud83d\udc8a","category":"hazardous","hint":"Sisa obat tidak boleh dibuang sembarangan dan harus masuk ke tempat sampah B3 (Merah)."}];
+const BIN_LABELS = {
+    organic: 'Organik (Hijau)',
+    inorganic: 'Anorganik (Kuning)',
+    paper: 'Kertas (Biru)',
+    hazardous: 'B3 / Khusus (Merah)',
+};
+
+let roundItems = [];
+let wasteScore = 0;
+let selectedCard = null;
+let wasteChibi = null;
+
+function pickBalancedWasteItems(totalCount = 10) {
+    const groups = { organic: [], inorganic: [], paper: [], hazardous: [] };
+    ALL_WASTE_ITEMS.forEach((item) => {
+        if (groups[item.category]) groups[item.category].push(item);
+    });
+
+    const picked = [];
+    Object.values(groups).forEach((list) => {
+        const shuffled = [...list].sort(() => Math.random() - 0.5);
+        picked.push(...shuffled.slice(0, 2));
+    });
+
+    const usedIds = new Set(picked.map((i) => i.id));
+    const leftovers = ALL_WASTE_ITEMS.filter((i) => !usedIds.has(i.id)).sort(() => Math.random() - 0.5);
+    while (picked.length < totalCount && leftovers.length > 0) {
+        picked.push(leftovers.shift());
+    }
+    return picked.sort(() => Math.random() - 0.5);
+}
+
+function initWasteRound() {
+    roundItems = pickBalancedWasteItems(10);
+    wasteScore = 0;
+    selectedCard = null;
+    document.getElementById('wasteScore').textContent = '0';
+    document.getElementById('wasteLeft').textContent = String(roundItems.length);
+    document.getElementById('wasteFeedback').textContent =
+        '"Ayo pilih atau seret sampah di bawah ke tempat sampah yang tepat ya!"';
+
+    const tray = document.getElementById('wasteTray');
+    tray.innerHTML = '';
+
+    roundItems.forEach((item) => {
+        const card = document.createElement('div');
+        card.className = 'waste-card';
+        card.tabIndex = 0;
+        card.setAttribute('role', 'button');
+        card.setAttribute('aria-label', item.name);
+        card.dataset.category = item.category;
+        card.dataset.hint = item.hint || '';
+        card.dataset.name = item.name;
+        card.innerHTML = `<span style="font-size:2rem;" aria-hidden="true">${item.icon || '🗑️'}</span><strong style="font-size:0.88rem;">${item.name}</strong>`;
+        attachPointerDrag(card);
+        card.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                selectCard(card);
+            }
+        });
+        tray.appendChild(card);
+    });
+}
+
+function selectCard(card) {
+    document.querySelectorAll('.waste-card').forEach((c) => {
+        c.classList.remove('is-selected');
+    });
+    selectedCard = card;
+    card.classList.add('is-selected');
+    card.classList.remove('is-retry');
+    document.getElementById('wasteFeedback').textContent =
+        `Kamu memilih "${card.dataset.name}". Sekarang ketuk tempat sampah yang cocok ya!`;
+    EductiveAudio.sfx.pop();
+}
+
+function attachPointerDrag(card) {
+    let dragging = false;
+    let moved = false;
+    let startX = 0, startY = 0;
+    let clone = null;
+
+    card.addEventListener('pointerdown', (e) => {
+        dragging = true;
+        moved = false;
+        startX = e.clientX;
+        startY = e.clientY;
+        if (card.setPointerCapture) card.setPointerCapture(e.pointerId);
+    });
+
+    card.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        const dy = e.clientY - startY;
+        if (!moved && Math.hypot(dx, dy) > 8) {
+            moved = true;
+            clone = card.cloneNode(true);
+            clone.classList.add('dragging');
+            clone.style.position = 'fixed';
+            clone.style.left = (e.clientX - card.offsetWidth / 2) + 'px';
+            clone.style.top = (e.clientY - card.offsetHeight / 2) + 'px';
+            clone.style.pointerEvents = 'none';
+            document.body.appendChild(clone);
+            card.style.opacity = '0.35';
+        }
+        if (moved && clone) {
+            clone.style.left = (e.clientX - clone.offsetWidth / 2) + 'px';
+            clone.style.top = (e.clientY - clone.offsetHeight / 2) + 'px';
+            highlightBinAt(e.clientX, e.clientY);
+        }
+    });
+
+    card.addEventListener('pointerup', (e) => {
+        if (!dragging) return;
+        dragging = false;
+        card.style.opacity = '1';
+
+        if (clone) {
+            clone.remove();
+            clone = null;
+        }
+        clearBinHighlights();
+
+        if (moved) {
+            const targetBin = getBinAt(e.clientX, e.clientY);
+            if (targetBin) {
+                evaluateDrop(card, targetBin.dataset.bin);
+            }
+        } else {
+            selectCard(card);
+        }
+    });
+
+    card.addEventListener('pointercancel', () => {
+        dragging = false;
+        card.style.opacity = '1';
+        if (clone) { clone.remove(); clone = null; }
+        clearBinHighlights();
+    });
+}
+
+function getBinAt(x, y) {
+    const bins = document.querySelectorAll('.waste-bin');
+    for (const bin of bins) {
+        const rect = bin.getBoundingClientRect();
+        if (x >= rect.left && x <= rect.right && y >= rect.top && y <= rect.bottom) {
+            return bin;
+        }
+    }
+    return null;
+}
+
+function highlightBinAt(x, y) {
+    clearBinHighlights();
+    const bin = getBinAt(x, y);
+    if (bin) bin.classList.add('drop-hover');
+}
+
+function clearBinHighlights() {
+    document.querySelectorAll('.waste-bin').forEach((b) => b.classList.remove('drop-hover'));
+}
+
+function evaluateDrop(card, binCategory) {
+    const fb = document.getElementById('wasteFeedback');
+    if (card.dataset.category === binCategory) {
+        wasteScore += 10;
+        document.getElementById('wasteScore').textContent = String(wasteScore);
+        fb.textContent = `✅ Hebat! ${card.dataset.name} masuk ke ${BIN_LABELS[binCategory]}! (+10 ⭐)`;
+        EductiveAudio.sfx.correct();
+        wasteChibi.celebrate(1000);
+        card.remove();
+        selectedCard = null;
+
+        const remaining = document.querySelectorAll('#wasteTray .waste-card').length;
+        document.getElementById('wasteLeft').textContent = String(remaining);
+
+        if (remaining === 0) {
+            const res = EductiveState.recordGameResult('waste', wasteScore, true);
+            window.showEductiveCelebration(
+                '🌱 Lingkungan Jadi Bersih!',
+                'Keren! Kamu berhasil memilah semua sampah ke tempat yang tepat.',
+                res.stars,
+                res.newBadges,
+                () => initWasteRound(),
+                [`♻️ ${roundItems.length} Sampah Terpilah`, `⭐ +${wasteScore} Bintang`]
+            );
+        }
+    } else {
+        EductiveAudio.sfx.wrong();
+        card.classList.remove('is-selected');
+        card.classList.add('is-retry');
+        selectedCard = card;
+        fb.textContent = `💡 Yuk coba tempat sampah lain untuk ${card.dataset.name}!`;
+
+        window.showEductiveNotice({
+            emoji: '🌿',
+            title: 'Pilihan Belum Tepat, Yuk Coba Lagi!',
+            text: `${card.dataset.name} belum cocok dimasukkan ke tempat sampah ${BIN_LABELS[binCategory] || ''}.`,
+            hint: `Petunjuk: ${card.dataset.hint}`,
+            buttonLabel: '👍 Oke, Coba Lagi',
+        });
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const avatar = EductiveState.getAvatar();
+    EductiveChibi.mount('wasteIntroChibi', avatar, { state: 'idle' });
+    wasteChibi = EductiveChibi.mount('wasteChibi', avatar, { state: 'idle' });
+
+    initWasteRound();
+
+    document.getElementById('startWasteBtn').addEventListener('click', () => {
+        EductiveAudio.sfx.pop();
+        document.getElementById('wasteIntro').style.display = 'none';
+        document.getElementById('wastePlay').style.display = 'block';
+    });
+
+    document.getElementById('showWasteGuideBtn').addEventListener('click', () => {
+        EductiveAudio.sfx.pop();
+        document.getElementById('wastePlay').style.display = 'none';
+        document.getElementById('wasteIntro').style.display = 'block';
+    });
+
+    document.querySelectorAll('.waste-bin').forEach((bin) => {
+        bin.addEventListener('click', () => {
+            if (!selectedCard) {
+                document.getElementById('wasteFeedback').textContent =
+                    'Ketuk salah satu gambar sampah di atas terlebih dahulu, lalu ketuk tempat sampahnya ya!';
+                return;
+            }
+            evaluateDrop(selectedCard, bin.dataset.bin);
+        });
+    });
+
+    document.getElementById('resetWasteBtn').addEventListener('click', () => {
+        EductiveAudio.sfx.pop();
+        initWasteRound();
+        document.getElementById('wasteIntro').style.display = 'none';
+        document.getElementById('wastePlay').style.display = 'block';
+    });
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,696 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" id="metaThemeColor" content="#E8EFF6">
+    <title>Room Permainan — EDUCTIVE</title>
+    <script>
+        (function () {
+            try {
+                var savedTheme = sessionStorage.getItem('eductive_session_theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                    var meta = document.getElementById('metaThemeColor');
+                    if (meta) meta.setAttribute('content', savedTheme === 'dark' ? '#0F172A' : '#E8EFF6');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/eductive.css">
+</head>
+<body class="kids-body">
+
+<header class="kids-topbar">
+    <div class="kids-topbar-inner">
+        <a href="/" class="brand-pill">
+            <span class="brand-badge" aria-hidden="true">★</span>
+            <span>
+                EDUCTIVE
+                <small class="brand-sub">Edukasi &amp; Permainan Anak</small>
+            </span>
+        </a>
+
+        <nav class="topbar-status" aria-label="Navigasi Utama">
+            <a href="/karakter" class="stat-chip chip-avatar" title="Atur Karakter Chibi">
+                <canvas id="topbarChibiCanvas" width="48" height="56" class="pixelated topbar-chibi-canvas"></canvas>
+                <span>Karakter</span>
+            </a>
+
+            <span class="stat-chip" id="topbarPoints" aria-live="polite">
+                <span aria-hidden="true">⭐</span>
+                <span id="topbarPointsValue">0</span>
+                <span class="chip-unit">Bintang</span>
+            </span>
+
+            <button type="button" id="themeToggleBtn" class="btn-kid btn-white btn-sm" aria-label="Ganti Tema Terang atau Gelap">
+                🌙 Gelap
+            </button>
+
+            <button type="button" id="audioToggleBtn" class="btn-kid btn-white btn-sm" aria-label="Atur Suara">
+                🔊 Suara
+            </button>
+
+            
+                            <a href="/" class="btn-kid btn-white btn-sm">🏠 Beranda</a>
+                    </nav>
+    </div>
+</header>
+
+<main class="kids-container">
+    <div class="kid-card page-header-card">
+    <div>
+        <h1 style="margin:0;color:var(--accent-sky);font-size:clamp(1.25rem, 2.8vw, 1.7rem);">🎮 Room Permainan EDUCTIVE</h1>
+        <p class="muted-copy" style="margin:3px 0 0;font-size:0.9rem;">
+            Arahkan karaktermu ke salah satu pintu permainan di bawah ini!
+        </p>
+    </div>
+    <div class="page-header-actions">
+        <button type="button" id="roomGuideVoiceBtn" class="btn-kid btn-white btn-sm">🔊 Petunjuk Suara</button>
+        <a href="/" class="btn-kid btn-white btn-sm">📋 Daftar Kegiatan</a>
+    </div>
+</div>
+
+<!-- Mobile / iOS & Desktop Play Instructions -->
+<div class="mobile-guide-strip" id="roomMobileGuide" role="note">
+    <span>
+        📱 <strong>Cara Bermain (HP / iPhone / Tablet):</strong> Ketuk langsung lantai room untuk berjalan, tahan tombol arah ▲▼◀▶, atau ketuk langsung ikon permainan.
+        &nbsp;|&nbsp; 💻 <strong>Komputer:</strong> Pakai panah keyboard / WASD + Enter.
+    </span>
+    <button type="button" class="btn-kid btn-white btn-sm" id="hideRoomGuideBtn">Tutup</button>
+</div>
+
+<div class="room-shell">
+    <!-- Interactive Room Viewport -->
+    <div class="room-stage" id="roomStage" aria-label="Area Room Permainan EDUCTIVE">
+        <svg class="room-backdrop-svg" viewBox="0 0 1000 560" preserveAspectRatio="none" aria-hidden="true">
+            <defs>
+                <linearGradient id="wallGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#DCE8F2"/>
+                    <stop offset="100%" stop-color="#F2F5F8"/>
+                </linearGradient>
+                <linearGradient id="floorGrad" x1="0" y1="0" x2="0" y2="1">
+                    <stop offset="0%" stop-color="#EFE4C8"/>
+                    <stop offset="100%" stop-color="#E5D5AE"/>
+                </linearGradient>
+            </defs>
+
+            <!-- Back Wall & Floor -->
+            <rect width="1000" height="235" fill="url(#wallGrad)"/>
+            <rect y="235" width="1000" height="14" fill="#B89F72" opacity="0.35"/>
+            <rect y="249" width="1000" height="311" fill="url(#floorGrad)"/>
+
+            <!-- Subtle Floor Tile Lines -->
+            <g stroke="#B89F72" stroke-opacity="0.22" stroke-width="2">
+                <line x1="0" y1="320" x2="1000" y2="320"/>
+                <line x1="0" y1="400" x2="1000" y2="400"/>
+                <line x1="0" y1="480" x2="1000" y2="480"/>
+                <line x1="200" y1="249" x2="120" y2="560"/>
+                <line x1="400" y1="249" x2="350" y2="560"/>
+                <line x1="600" y1="249" x2="650" y2="560"/>
+                <line x1="800" y1="249" x2="880" y2="560"/>
+            </g>
+
+            <!-- Panoramic Center Window overlooking Pontianak Kapuas & Khatulistiwa -->
+            <rect x="365" y="42" width="270" height="158" rx="22" fill="#BDD8E8" stroke="#5A8EAD" stroke-width="6"/>
+            <circle cx="585" cy="84" r="20" fill="#E6C96E"/>
+            <path d="M369 156 Q440 142 500 156 T631 156 L631 196 L369 196 Z" fill="#6AA1BF"/>
+            <rect x="488" y="108" width="6" height="48" fill="#2A6382"/>
+            <rect x="506" y="108" width="6" height="48" fill="#2A6382"/>
+            <circle cx="500" cy="98" r="14" fill="#DFAD3F" stroke="#2A6382" stroke-width="3"/>
+            <line x1="478" y1="98" x2="522" y2="98" stroke="#C95D63" stroke-width="3"/>
+            <line x1="500" y1="42" x2="500" y2="200" stroke="#EEF3F7" stroke-width="5"/>
+
+            <!-- Left & Right Bookshelves -->
+            <rect x="35" y="75" width="95" height="145" rx="10" fill="#D9B28C" stroke="#8C623D" stroke-width="3"/>
+            <rect x="45" y="92" width="75" height="14" rx="4" fill="#6E4A2C" opacity="0.25"/>
+            <rect x="50" y="78" width="14" height="24" rx="2" fill="#C95D63"/>
+            <rect x="67" y="81" width="14" height="21" rx="2" fill="#4B79A1"/>
+            <rect x="84" y="76" width="14" height="26" rx="2" fill="#439B76"/>
+            <rect x="45" y="146" width="75" height="14" rx="4" fill="#6E4A2C" opacity="0.25"/>
+            <circle cx="70" cy="137" r="12" fill="#DFAD3F"/>
+            <circle cx="100" cy="138" r="10" fill="#C96A8A"/>
+
+            <rect x="870" y="75" width="95" height="145" rx="10" fill="#D9B28C" stroke="#8C623D" stroke-width="3"/>
+            <rect x="880" y="92" width="75" height="14" rx="4" fill="#6E4A2C" opacity="0.25"/>
+            <rect x="888" y="79" width="15" height="23" rx="2" fill="#7764AD"/>
+            <rect x="907" y="77" width="15" height="25" rx="2" fill="#DFAD3F"/>
+            <rect x="926" y="82" width="15" height="20" rx="2" fill="#3B82A6"/>
+            <rect x="880" y="146" width="75" height="14" rx="4" fill="#6E4A2C" opacity="0.25"/>
+
+            <!-- Potted Plants -->
+            <g>
+                <rect x="305" y="184" width="34" height="36" rx="7" fill="#C96A73"/>
+                <circle cx="322" cy="168" r="22" fill="#529E7C"/>
+                <circle cx="308" cy="176" r="14" fill="#3D8564"/>
+                <circle cx="336" cy="176" r="14" fill="#3D8564"/>
+            </g>
+            <g>
+                <rect x="661" y="184" width="34" height="36" rx="7" fill="#4C8DAE"/>
+                <circle cx="678" cy="168" r="22" fill="#529E7C"/>
+                <circle cx="664" cy="176" r="14" fill="#3D8564"/>
+                <circle cx="692" cy="176" r="14" fill="#3D8564"/>
+            </g>
+
+            <!-- Soft Bunting Flags -->
+            <path d="M135 28 Q315 58 500 28 Q685 58 865 28" fill="none" stroke="#94A3B8" stroke-width="3"/>
+            <polygon points="175,34 195,38 182,58" fill="#D46B73"/>
+            <polygon points="235,42 255,44 244,64" fill="#DFAD3F"/>
+            <polygon points="295,43 315,41 306,62" fill="#439B76"/>
+            <polygon points="685,41 705,43 694,62" fill="#4B8CAE"/>
+            <polygon points="745,44 765,42 756,64" fill="#7764AD"/>
+            <polygon points="805,38 825,34 818,58" fill="#DFAD3F"/>
+
+            <!-- Cozy Center Play Rug & Paths -->
+            <path d="M500 355 L200 220 M500 355 L800 220 M500 355 L200 410 M500 355 L800 410 M500 355 L500 465"
+                  stroke="#FAFBFD" stroke-width="24" stroke-linecap="round" opacity="0.5"/>
+            <ellipse cx="500" cy="348" rx="135" ry="62" fill="#D5E4EE" stroke="#8EB3CA" stroke-width="5"/>
+            <ellipse cx="500" cy="348" rx="95" ry="40" fill="#EFE4C4" stroke="#D1B975" stroke-width="4"/>
+        </svg>
+
+        <div class="room-backdrop-arch">🌟 RUANG BERMAIN EDUCTIVE</div>
+
+        <!-- Stations -->
+        <button type="button" class="room-station station-coloring" data-station="coloring" data-x="20" data-y="34"
+            data-url="/games/coloring"
+            data-title="Pojok Mewarnai"
+            data-desc="Warnai gambar kamar ceria, Perahu Kapuas, dan Tugu Khatulistiwa!"
+            style="left:20%;top:34%;">
+            <span class="room-station-icon" aria-hidden="true">🖍️</span>
+            <span class="room-station-label">Mewarnai</span>
+            <span class="room-station-badge" data-badge-game="coloring">Buka</span>
+        </button>
+
+        <button type="button" class="room-station station-puzzle" data-station="puzzle" data-x="80" data-y="34"
+            data-url="/games/puzzle"
+            data-title="Meja Puzzle"
+            data-desc="Susun potongan gambar menjadi utuh dalam mode 3×3 atau 4×4!"
+            style="left:80%;top:34%;">
+            <span class="room-station-icon" aria-hidden="true">🧩</span>
+            <span class="room-station-label">Puzzle</span>
+            <span class="room-station-badge" data-badge-game="puzzle">Buka</span>
+        </button>
+
+        <button type="button" class="room-station station-quiz" data-station="quiz" data-x="20" data-y="72"
+            data-url="/games/quiz"
+            data-title="Papan Kuis Pintar"
+            data-desc="Jawab pertanyaan seru tingkat Mudah, Sedang, dan Sulit!"
+            style="left:20%;top:72%;">
+            <span class="room-station-icon" aria-hidden="true">❓</span>
+            <span class="room-station-label">Kuis</span>
+            <span class="room-station-badge" data-badge-game="quiz">Buka</span>
+        </button>
+
+        <button type="button" class="room-station station-waste" data-station="waste" data-x="80" data-y="72"
+            data-url="/games/waste"
+            data-title="Pojok Pilah Sampah"
+            data-desc="Pilih sampah ke tempat Organik, Anorganik, Kertas, dan B3!"
+            style="left:80%;top:72%;">
+            <span class="room-station-icon" aria-hidden="true">♻️</span>
+            <span class="room-station-label">Pilah Sampah</span>
+            <span class="room-station-badge" data-badge-game="waste">Buka</span>
+        </button>
+
+        <button type="button" class="room-station station-character" data-station="character" data-x="50" data-y="83"
+            data-url="/karakter"
+            data-title="Lemari Karakter"
+            data-desc="Ubah rambut, topi, baju, celana, dan sepatu chibimu!"
+            style="left:50%;top:83%;">
+            <span class="room-station-icon" aria-hidden="true">👕</span>
+            <span class="room-station-label">Ganti Gaya</span>
+            <span class="room-station-badge">Studio</span>
+        </button>
+
+        <!-- Moving Chibi Player -->
+        <div class="room-player" id="roomPlayer" style="left:50%;top:60%;">
+            <canvas id="roomChibiCanvas" width="96" height="112" class="pixelated room-chibi-canvas"></canvas>
+        </div>
+    </div>
+
+    <!-- Touch & Keyboard Controls Bar -->
+    <div class="kid-card" style="padding:14px 16px;">
+        <div class="room-controls-bar">
+            <div>
+                <div class="muted-copy" style="font-weight:800;font-size:0.8rem;margin-bottom:5px;text-align:center;">
+                    Kontrol Arah Sentuh
+                </div>
+                <div class="dpad-grid" role="group" aria-label="Tombol Arah Karakter">
+                    <span></span>
+                    <button type="button" class="dpad-btn" data-dir="up" aria-label="Jalan ke atas">▲</button>
+                    <span></span>
+                    <button type="button" class="dpad-btn" data-dir="left" aria-label="Jalan ke kiri">◀</button>
+                    <button type="button" class="dpad-btn" data-dir="down" aria-label="Jalan ke bawah">▼</button>
+                    <button type="button" class="dpad-btn" data-dir="right" aria-label="Jalan ke kanan">▶</button>
+                </div>
+            </div>
+
+            <div class="room-action-panel">
+                <div class="speech-bubble" id="roomPromptBubble" style="margin:0;width:100%;text-align:left;">
+                    Arahkan chibimu ke salah satu pojok permainan, atau ketuk langsung ikonnya!
+                </div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:flex-end;width:100%;">
+                    <button type="button" id="roomActionBtn" class="btn-kid btn-sun" style="min-width:210px;" disabled>
+                        🚶 Dekati Area Permainan
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</main>
+
+<footer class="kids-footer">
+    <div class="kids-footer-inner">
+        <span><strong>EDUCTIVE</strong> • Media Edukasi Anak • Berjalan lokal selama sesi tanpa database</span>
+        <div class="kids-footer-links">
+            <a href="/">Beranda</a>
+            <a href="/karakter">Karakter</a>
+            <a href="/room">Room Permainan</a>
+        </div>
+    </div>
+</footer>
+
+<!-- Post-Game Result Modal (non-judgmental, no "Selesai" wording) -->
+<div class="celebrate-overlay" id="celebrateOverlay" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">
+    <div class="celebrate-box">
+        <canvas id="celebrateChibi" width="96" height="112" class="pixelated modal-chibi-canvas"></canvas>
+        <h2 id="celebrateTitle" class="modal-title-primary">Hebat Sekali!</h2>
+        <p id="celebrateText" class="modal-body-text"></p>
+        <div id="celebrateStats" class="modal-badges-wrap"></div>
+        <div id="celebrateBadges" class="modal-badges-wrap"></div>
+        <div class="modal-actions-row">
+            <button type="button" class="btn-kid btn-mint" id="celebrateReplayBtn">✨ Main Lagi</button>
+            <a href="/room" class="btn-kid btn-sun">🎮 Kembali ke Room</a>
+        </div>
+    </div>
+</div>
+
+<!-- Friendly Guidance / Try-Again Modal -->
+<div class="celebrate-overlay" id="noticeOverlay" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+    <div class="celebrate-box notice-box">
+        <div id="noticeEmoji" class="notice-emoji" aria-hidden="true">💡</div>
+        <h2 id="noticeTitle" class="modal-title-warm">Yuk Coba Lagi!</h2>
+        <p id="noticeText" class="modal-body-text"></p>
+        <div id="noticeHint" class="notice-hint-box" style="display:none;"></div>
+        <div class="modal-actions-row">
+            <button type="button" class="btn-kid btn-sun" id="noticePrimaryBtn">👍 Oke, Coba Lagi</button>
+            <a href="/room" class="btn-kid btn-white" id="noticeRoomLink" style="display:none;">🎮 Kembali ke Room</a>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/js/eductive-state.js"></script>
+<script src="/assets/js/eductive-audio.js"></script>
+<script src="/assets/js/chibi-pixel.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const state = EductiveState.get();
+    const ptEl = document.getElementById('topbarPointsValue');
+    if (ptEl) ptEl.textContent = String(state.stars || 0);
+
+    // Light / Dark Theme Toggle
+    const themeBtn = document.getElementById('themeToggleBtn');
+    const metaTheme = document.getElementById('metaThemeColor');
+    const applyTheme = (mode) => {
+        const theme = EductiveState.setTheme(mode);
+        document.documentElement.setAttribute('data-theme', theme);
+        if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0F172A' : '#E8EFF6');
+        if (themeBtn) {
+            themeBtn.textContent = theme === 'dark' ? '☀️ Terang' : '🌙 Gelap';
+            themeBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+        }
+    };
+    applyTheme(EductiveState.getTheme());
+    if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+            const next = EductiveState.getTheme() === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            EductiveAudio.sfx.pop();
+        });
+    }
+
+    const toggleBtn = document.getElementById('audioToggleBtn');
+    if (toggleBtn) {
+        const refreshAudioBtn = () => {
+            const muted = EductiveAudio.isMuted();
+            toggleBtn.textContent = muted ? '🔇 Senyap' : '🔊 Suara';
+            toggleBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+        };
+        refreshAudioBtn();
+        toggleBtn.addEventListener('click', () => {
+            EductiveAudio.setMuted(!EductiveAudio.isMuted());
+            refreshAudioBtn();
+            if (!EductiveAudio.isMuted()) EductiveAudio.sfx.pop();
+        });
+    }
+
+    const topCanvas = document.getElementById('topbarChibiCanvas');
+    if (topCanvas && window.EductiveChibi) {
+        window.topbarChibi = EductiveChibi.mount(topCanvas, state.avatar, { state: 'idle' });
+    }
+
+    const celebrateOverlay = document.getElementById('celebrateOverlay');
+    const replayBtn = document.getElementById('celebrateReplayBtn');
+    if (replayBtn) {
+        replayBtn.addEventListener('click', () => {
+            celebrateOverlay.classList.remove('show');
+        });
+    }
+
+    const noticeOverlay = document.getElementById('noticeOverlay');
+    const noticeBtn = document.getElementById('noticePrimaryBtn');
+    if (noticeBtn) {
+        noticeBtn.addEventListener('click', () => {
+            noticeOverlay.classList.remove('show');
+        });
+    }
+
+    if (noticeOverlay) {
+        noticeOverlay.addEventListener('click', (e) => {
+            if (e.target === noticeOverlay) {
+                noticeOverlay.classList.remove('show');
+                if (typeof window._activeNoticeClose === 'function') {
+                    window._activeNoticeClose();
+                    window._activeNoticeClose = null;
+                }
+            }
+        });
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && noticeOverlay && noticeOverlay.classList.contains('show')) {
+            noticeOverlay.classList.remove('show');
+            if (typeof window._activeNoticeClose === 'function') {
+                window._activeNoticeClose();
+                window._activeNoticeClose = null;
+            }
+        }
+    });
+});
+
+window.refreshTopbarState = function () {
+    const state = EductiveState.get();
+    const ptEl = document.getElementById('topbarPointsValue');
+    if (ptEl) ptEl.textContent = String(state.stars || 0);
+    if (window.topbarChibi) {
+        window.topbarChibi.setConfig(state.avatar);
+    }
+};
+
+window.showEductiveCelebration = function (title, text, totalStars, newBadges, onReplay, statsList) {
+    window.refreshTopbarState();
+    if (typeof totalStars === 'number') {
+        const ptEl = document.getElementById('topbarPointsValue');
+        if (ptEl) ptEl.textContent = String(totalStars);
+    }
+
+    const overlay = document.getElementById('celebrateOverlay');
+    document.getElementById('celebrateTitle').textContent = title || 'Hebat Sekali!';
+    document.getElementById('celebrateText').textContent = text || '';
+
+    const statsWrap = document.getElementById('celebrateStats');
+    statsWrap.innerHTML = '';
+    if (Array.isArray(statsList)) {
+        statsList.forEach((txt) => {
+            const pill = document.createElement('span');
+            pill.className = 'stat-chip';
+            pill.textContent = txt;
+            statsWrap.appendChild(pill);
+        });
+    }
+
+    const badgesWrap = document.getElementById('celebrateBadges');
+    badgesWrap.innerHTML = '';
+    if (Array.isArray(newBadges) && newBadges.length > 0) {
+        newBadges.forEach((b) => {
+            const pill = document.createElement('span');
+            pill.className = 'stat-chip mint';
+            pill.textContent = `${b.icon || '🏅'} Lencana Baru: ${b.name}`;
+            badgesWrap.appendChild(pill);
+        });
+    }
+
+    const cCanvas = document.getElementById('celebrateChibi');
+    if (cCanvas) {
+        EductiveChibi.mount(cCanvas, EductiveState.getAvatar(), { state: 'jump' });
+    }
+
+    const replayBtn = document.getElementById('celebrateReplayBtn');
+    replayBtn.onclick = () => {
+        overlay.classList.remove('show');
+        if (typeof onReplay === 'function') onReplay();
+    };
+
+    EductiveAudio.sfx.win();
+    overlay.classList.add('show');
+};
+
+window.showEductiveNotice = function (options) {
+    const opts = options || {};
+    const overlay = document.getElementById('noticeOverlay');
+    document.getElementById('noticeEmoji').textContent = opts.emoji || '💡';
+    document.getElementById('noticeTitle').textContent = opts.title || 'Yuk Coba Lagi!';
+    document.getElementById('noticeText').textContent = opts.text || '';
+
+    const hintEl = document.getElementById('noticeHint');
+    if (opts.hint) {
+        hintEl.textContent = opts.hint;
+        hintEl.style.display = 'block';
+    } else {
+        hintEl.style.display = 'none';
+    }
+
+    const roomLink = document.getElementById('noticeRoomLink');
+    roomLink.style.display = opts.showRoomButton ? 'inline-flex' : 'none';
+
+    const primaryBtn = document.getElementById('noticePrimaryBtn');
+    primaryBtn.textContent = opts.buttonLabel || '👍 Oke, Coba Lagi';
+
+    window._activeNoticeClose = typeof opts.onClose === 'function' ? opts.onClose : null;
+    primaryBtn.onclick = () => {
+        overlay.classList.remove('show');
+        if (typeof opts.onClose === 'function') {
+            opts.onClose();
+        }
+        window._activeNoticeClose = null;
+    };
+
+    overlay.classList.add('show');
+    primaryBtn.focus();
+};
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const state = EductiveState.get();
+    const stage = document.getElementById('roomStage');
+    const playerEl = document.getElementById('roomPlayer');
+    const chibiCanvas = document.getElementById('roomChibiCanvas');
+    const promptBubble = document.getElementById('roomPromptBubble');
+    const actionBtn = document.getElementById('roomActionBtn');
+    const stationEls = Array.from(document.querySelectorAll('.room-station'));
+
+    const roomChibi = EductiveChibi.mount(chibiCanvas, state.avatar, { state: 'idle' });
+
+    const hideGuideBtn = document.getElementById('hideRoomGuideBtn');
+    if (hideGuideBtn) {
+        hideGuideBtn.addEventListener('click', () => {
+            document.getElementById('roomMobileGuide').style.display = 'none';
+        });
+    }
+
+    document.querySelectorAll('[data-badge-game]').forEach((badgeEl) => {
+        const key = badgeEl.dataset.badgeGame;
+        if (state.completedGames.includes(key)) {
+            badgeEl.textContent = '★ Dicoba';
+            badgeEl.classList.add('done');
+        }
+    });
+
+    let posX = state.roomPos ? state.roomPos.x : 50;
+    let posY = state.roomPos ? state.roomPos.y : 60;
+    let facing = 1;
+    let tapTarget = null;
+    let nearStation = null;
+
+    const heldDirs = { up: false, down: false, left: false, right: false };
+
+    function renderPlayerPosition() {
+        playerEl.style.left = posX + '%';
+        playerEl.style.top = posY + '%';
+        chibiCanvas.style.transform = `scaleX(${facing})`;
+    }
+
+    function updateNearStation() {
+        let closest = null;
+        let minDist = Infinity;
+
+        stationEls.forEach((st) => {
+            const sx = parseFloat(st.dataset.x);
+            const sy = parseFloat(st.dataset.y);
+            const dist = Math.hypot(posX - sx, posY - sy);
+            st.classList.remove('is-near');
+            if (dist < 17 && dist < minDist) {
+                minDist = dist;
+                closest = st;
+            }
+        });
+
+        nearStation = closest;
+        if (nearStation) {
+            nearStation.classList.add('is-near');
+            promptBubble.textContent = `${nearStation.dataset.title}: ${nearStation.dataset.desc}`;
+            actionBtn.disabled = false;
+            actionBtn.className = 'btn-kid btn-mint';
+            actionBtn.textContent = `✨ Masuk ${nearStation.dataset.title} ➜`;
+        } else {
+            promptBubble.textContent = 'Arahkan chibimu ke salah satu area permainan, atau ketuk langsung ikonnya!';
+            actionBtn.disabled = true;
+            actionBtn.className = 'btn-kid btn-sun';
+            actionBtn.textContent = '🚶 Dekati Area Permainan';
+        }
+    }
+
+    function openStation(stationEl) {
+        if (!stationEl) return;
+        EductiveAudio.sfx.pop();
+        EductiveState.saveRoomPos(posX, posY);
+        window.location.href = stationEl.dataset.url;
+    }
+
+    document.querySelectorAll('.dpad-btn').forEach((btn) => {
+        const dir = btn.dataset.dir;
+        const startMove = (e) => {
+            e.preventDefault();
+            tapTarget = null;
+            heldDirs[dir] = true;
+            btn.classList.add('pressed');
+        };
+        const stopMove = () => {
+            heldDirs[dir] = false;
+            btn.classList.remove('pressed');
+        };
+        btn.addEventListener('pointerdown', startMove);
+        btn.addEventListener('pointerup', stopMove);
+        btn.addEventListener('pointercancel', stopMove);
+        btn.addEventListener('pointerleave', stopMove);
+    });
+
+    const keyMap = {
+        ArrowUp: 'up', w: 'up', W: 'up',
+        ArrowDown: 'down', s: 'down', S: 'down',
+        ArrowLeft: 'left', a: 'left', A: 'left',
+        ArrowRight: 'right', d: 'right', D: 'right',
+    };
+
+    window.addEventListener('keydown', (e) => {
+        if (keyMap[e.key]) {
+            e.preventDefault();
+            tapTarget = null;
+            heldDirs[keyMap[e.key]] = true;
+        } else if ((e.key === 'Enter' || e.key === ' ') && nearStation) {
+            e.preventDefault();
+            openStation(nearStation);
+        }
+    });
+
+    window.addEventListener('keyup', (e) => {
+        if (keyMap[e.key]) {
+            heldDirs[keyMap[e.key]] = false;
+        }
+    });
+
+    stage.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('.room-station')) return;
+        const rect = stage.getBoundingClientRect();
+        const xPct = ((e.clientX - rect.left) / rect.width) * 100;
+        const yPct = ((e.clientY - rect.top) / rect.height) * 100;
+        tapTarget = {
+            x: Math.max(8, Math.min(92, xPct)),
+            y: Math.max(26, Math.min(88, yPct)),
+        };
+    });
+
+    stationEls.forEach((st) => {
+        st.addEventListener('click', () => {
+            if (nearStation === st) {
+                openStation(st);
+                return;
+            }
+            const sx = parseFloat(st.dataset.x);
+            const sy = parseFloat(st.dataset.y);
+            tapTarget = { x: sx, y: sy, autoOpen: st };
+            EductiveAudio.sfx.pop();
+        });
+    });
+
+    actionBtn.addEventListener('click', () => {
+        if (nearStation) openStation(nearStation);
+    });
+
+    document.getElementById('roomGuideVoiceBtn').addEventListener('click', () => {
+        EductiveAudio.sfx.pop();
+        EductiveAudio.speak('Selamat datang di room permainan EDUCTIVE. Ketuk lantai room atau tekan tombol arah untuk menggerakkan chibimu ke area mewarnai, puzzle, kuis, dan pilah sampah.');
+    });
+
+    let lastTs = performance.now();
+    let saveTick = 0;
+
+    function tick(now) {
+        const dt = Math.min(0.05, (now - lastTs) / 1000);
+        lastTs = now;
+
+        let dx = (heldDirs.right ? 1 : 0) - (heldDirs.left ? 1 : 0);
+        let dy = (heldDirs.down ? 1 : 0) - (heldDirs.up ? 1 : 0);
+
+        if (dx === 0 && dy === 0 && tapTarget) {
+            const tx = tapTarget.x - posX;
+            const ty = tapTarget.y - posY;
+            const dist = Math.hypot(tx, ty);
+            if (dist < 2.2) {
+                const autoStation = tapTarget.autoOpen;
+                tapTarget = null;
+                if (autoStation) {
+                    openStation(autoStation);
+                    return;
+                }
+            } else {
+                dx = tx / dist;
+                dy = ty / dist;
+            }
+        }
+
+        const moving = dx !== 0 || dy !== 0;
+        if (moving) {
+            const len = Math.hypot(dx, dy);
+            const speed = 34;
+            posX = Math.max(8, Math.min(92, posX + (dx / len) * speed * dt));
+            posY = Math.max(26, Math.min(88, posY + (dy / len) * speed * dt));
+            if (Math.abs(dx) > 0.05) facing = dx < 0 ? -1 : 1;
+            if (roomChibi.state !== 'walk') roomChibi.setState('walk');
+            renderPlayerPosition();
+            updateNearStation();
+
+            saveTick++;
+            if (saveTick % 20 === 0) {
+                EductiveState.saveRoomPos(posX, posY);
+            }
+        } else if (roomChibi.state === 'walk') {
+            roomChibi.setState('idle');
+            EductiveState.saveRoomPos(posX, posY);
+        }
+
+        requestAnimationFrame(tick);
+    }
+
+    renderPlayerPosition();
+    updateNearStation();
+    requestAnimationFrame(tick);
+});
+</script>
+</body>
+</html>

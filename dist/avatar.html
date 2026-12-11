@@ -1,0 +1,1266 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" id="metaThemeColor" content="#E8EFF6">
+    <title>Kustomisasi Karakter Chibi — EDUCTIVE</title>
+    <script>
+        (function () {
+            try {
+                var savedTheme = sessionStorage.getItem('eductive_session_theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                    var meta = document.getElementById('metaThemeColor');
+                    if (meta) meta.setAttribute('content', savedTheme === 'dark' ? '#0F172A' : '#E8EFF6');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/eductive.css">
+</head>
+<body class="kids-body">
+
+<header class="kids-topbar">
+    <div class="kids-topbar-inner">
+        <a href="/" class="brand-pill">
+            <span class="brand-badge" aria-hidden="true">★</span>
+            <span>
+                EDUCTIVE
+                <small class="brand-sub">Edukasi &amp; Permainan Anak</small>
+            </span>
+        </a>
+
+        <nav class="topbar-status" aria-label="Navigasi Utama">
+            <a href="/karakter" class="stat-chip chip-avatar" title="Atur Karakter Chibi">
+                <canvas id="topbarChibiCanvas" width="48" height="56" class="pixelated topbar-chibi-canvas"></canvas>
+                <span>Karakter</span>
+            </a>
+
+            <span class="stat-chip" id="topbarPoints" aria-live="polite">
+                <span aria-hidden="true">⭐</span>
+                <span id="topbarPointsValue">0</span>
+                <span class="chip-unit">Bintang</span>
+            </span>
+
+            <button type="button" id="themeToggleBtn" class="btn-kid btn-white btn-sm" aria-label="Ganti Tema Terang atau Gelap">
+                🌙 Gelap
+            </button>
+
+            <button type="button" id="audioToggleBtn" class="btn-kid btn-white btn-sm" aria-label="Atur Suara">
+                🔊 Suara
+            </button>
+
+            
+                            <a href="/" class="btn-kid btn-white btn-sm">🏠 Beranda</a>
+                    </nav>
+    </div>
+</header>
+
+<main class="kids-container">
+    <div class="kid-card page-header-card">
+    <div>
+        <h1 style="margin:0;color:var(--accent-sky);font-size:clamp(1.3rem, 2.8vw, 1.75rem);">🎨 Kustomisasi Karakter Chibi</h1>
+        <p class="muted-copy" style="margin:4px 0 0;font-size:0.92rem;">
+            Atur gaya rambut, baju, celana, sepatu, topi, dan warna sesuai pilihanmu. Gaya hanya aktif selama sesi bermain ini.
+        </p>
+    </div>
+    <div class="page-header-actions">
+        <button type="button" id="openGenderModalBtn" class="btn-kid btn-white btn-sm">👦👧 Laki-laki / Perempuan</button>
+        <button type="button" id="resetAvatarBtn" class="btn-kid btn-white btn-sm">🔄 Reset Gaya</button>
+        <a href="/" class="btn-kid btn-white btn-sm">🏠 Beranda</a>
+    </div>
+</div>
+
+<div class="mobile-guide-strip" role="note">
+    <span>📱 <strong>Tips HP / iPhone:</strong> Ketuk pilihan item di bawah untuk langsung melihat perubahannya pada pratinjau karakter.</span>
+</div>
+
+<div class="studio-layout">
+    <!-- Live Preview Card -->
+    <div class="kid-card studio-preview-card">
+        <div class="chibi-play-meadow" style="min-height:175px;">
+            <canvas id="studioChibiCanvas" width="96" height="112" class="pixelated studio-chibi-canvas"></canvas>
+        </div>
+
+        <div class="gender-toggle-row" role="group" aria-label="Pilihan Karakter Laki-laki atau Perempuan">
+            <button type="button" class="btn-kid btn-white btn-sm gender-quick-btn" data-gender="boy">👦 Laki-laki</button>
+            <button type="button" class="btn-kid btn-white btn-sm gender-quick-btn" data-gender="girl">👧 Perempuan</button>
+        </div>
+
+        <div style="display:flex;gap:6px;justify-content:center;margin-top:10px;flex-wrap:wrap;">
+            <button type="button" class="btn-kid btn-white btn-sm" id="poseIdleBtn">😊 Diam</button>
+            <button type="button" class="btn-kid btn-white btn-sm" id="poseWalkBtn">🚶 Jalan</button>
+            <button type="button" class="btn-kid btn-white btn-sm" id="poseJumpBtn">⭐ Lompat</button>
+        </div>
+
+        <div style="margin-top:14px;text-align:left;">
+            <strong style="display:block;margin-bottom:6px;font-size:0.88rem;">Warna Kulit:</strong>
+            <div class="swatch-row">
+                                <button
+                    type="button"
+                    class="swatch-circle skin-btn"
+                    style="background:#FFE0BD;"
+                    title="Cerah Hangat"
+                    aria-label="Warna kulit Cerah Hangat"
+                    data-skin="#FFE0BD"
+                ></button>
+                                <button
+                    type="button"
+                    class="swatch-circle skin-btn"
+                    style="background:#FFD4B2;"
+                    title="Kuning Langsat"
+                    aria-label="Warna kulit Kuning Langsat"
+                    data-skin="#FFD4B2"
+                ></button>
+                                <button
+                    type="button"
+                    class="swatch-circle skin-btn"
+                    style="background:#F1C27D;"
+                    title="Sawo Cerah"
+                    aria-label="Warna kulit Sawo Cerah"
+                    data-skin="#F1C27D"
+                ></button>
+                                <button
+                    type="button"
+                    class="swatch-circle skin-btn"
+                    style="background:#C68642;"
+                    title="Sawo Matang"
+                    aria-label="Warna kulit Sawo Matang"
+                    data-skin="#C68642"
+                ></button>
+                                <button
+                    type="button"
+                    class="swatch-circle skin-btn"
+                    style="background:#8D5524;"
+                    title="Cokelat Manis"
+                    aria-label="Warna kulit Cokelat Manis"
+                    data-skin="#8D5524"
+                ></button>
+                            </div>
+        </div>
+
+        <div style="margin-top:12px;text-align:left;">
+            <strong style="display:block;margin-bottom:6px;font-size:0.88rem;">Warna Rambut:</strong>
+            <div class="swatch-row">
+                                <button
+                    type="button"
+                    class="swatch-circle hair-color-btn"
+                    style="background:#3B2F2F;"
+                    title="Cokelat Tua"
+                    aria-label="Warna rambut Cokelat Tua"
+                    data-hair-color="#3B2F2F"
+                ></button>
+                                <button
+                    type="button"
+                    class="swatch-circle hair-color-btn"
+                    style="background:#1E293B;"
+                    title="Hitam Arang"
+                    aria-label="Warna rambut Hitam Arang"
+                    data-hair-color="#1E293B"
+                ></button>
+                                <button
+                    type="button"
+                    class="swatch-circle hair-color-btn"
+                    style="background:#92400E;"
+                    title="Kastanye"
+                    aria-label="Warna rambut Kastanye"
+                    data-hair-color="#92400E"
+                ></button>
+                                <button
+                    type="button"
+                    class="swatch-circle hair-color-btn"
+                    style="background:#B47B38;"
+                    title="Karamel"
+                    aria-label="Warna rambut Karamel"
+                    data-hair-color="#B47B38"
+                ></button>
+                                <button
+                    type="button"
+                    class="swatch-circle hair-color-btn"
+                    style="background:#6D4C9E;"
+                    title="Ungu Lembut"
+                    aria-label="Warna rambut Ungu Lembut"
+                    data-hair-color="#6D4C9E"
+                ></button>
+                            </div>
+        </div>
+
+        <button type="button" id="saveAndGoBtn" class="btn-kid btn-mint" style="width:100%;margin-top:15px;">
+            🎮 Masuk Room Permainan ➜
+        </button>
+        <div id="saveAvatarStatus" style="margin-top:8px;font-weight:800;font-size:0.88rem;color:var(--accent-mint);min-height:18px;" aria-live="polite"></div>
+    </div>
+
+    <!-- Wardrobe Tabs (includes Rambut!) -->
+    <div class="kid-card">
+        <div class="tab-pills" role="tablist" aria-label="Kategori Kustomisasi Chibi">
+            <button type="button" class="tab-pill active" data-tab="hair" role="tab" aria-selected="true">💇 Rambut (8)</button>
+            <button type="button" class="tab-pill" data-tab="shirt" role="tab" aria-selected="false">👕 Baju (8)</button>
+            <button type="button" class="tab-pill" data-tab="pants" role="tab" aria-selected="false">👖 Celana (7)</button>
+            <button type="button" class="tab-pill" data-tab="shoes" role="tab" aria-selected="false">👟 Sepatu (7)</button>
+            <button type="button" class="tab-pill" data-tab="hat" role="tab" aria-selected="false">🎩 Topi (8)</button>
+        </div>
+
+        
+                <div class="wardrobe-panel" data-panel="hair" style="">
+            <h2 style="margin:0 0 12px;font-size:1.15rem;">Pilih Gaya Rambut</h2>
+            <div class="item-grid">
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hair"
+                    data-code="hair_short"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hair"
+                        data-preview-code="hair_short"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Pendek Rapi</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hair"
+                    data-code="hair_spiky"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hair"
+                        data-preview-code="hair_spiky"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Jambul Ceria</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hair"
+                    data-code="hair_sidepart"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hair"
+                        data-preview-code="hair_sidepart"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Belah Samping</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hair"
+                    data-code="hair_curly"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hair"
+                        data-preview-code="hair_curly"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Ikal Lembut</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hair"
+                    data-code="hair_bob"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hair"
+                        data-preview-code="hair_bob"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Bob Manis</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hair"
+                    data-code="hair_pigtails"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hair"
+                        data-preview-code="hair_pigtails"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Kuncir Dua</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hair"
+                    data-code="hair_ponytail"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hair"
+                        data-preview-code="hair_ponytail"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Kuncir Belakang</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hair"
+                    data-code="hair_long"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hair"
+                        data-preview-code="hair_long"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Panjang Lurus</strong>
+                </button>
+                            </div>
+        </div>
+                <div class="wardrobe-panel" data-panel="shirt" style="display:none;">
+            <h2 style="margin:0 0 12px;font-size:1.15rem;">Pilih Baju Favoritmu</h2>
+            <div class="item-grid">
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="shirt"
+                    data-code="shirt_eductive"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="shirt"
+                        data-preview-code="shirt_eductive"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Kaos EDUCTIVE</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="shirt"
+                    data-code="shirt_insang"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="shirt"
+                        data-preview-code="shirt_insang"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Baju Corak Insang</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="shirt"
+                    data-code="shirt_sailor"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="shirt"
+                        data-preview-code="shirt_sailor"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Kaos Pelaut Kapuas</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="shirt"
+                    data-code="shirt_explorer"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="shirt"
+                        data-preview-code="shirt_explorer"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Rompi Penjelajah</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="shirt"
+                    data-code="shirt_rainbow"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="shirt"
+                        data-preview-code="shirt_rainbow"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Sweter Pelangi</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="shirt"
+                    data-code="shirt_star"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="shirt"
+                        data-preview-code="shirt_star"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Jaket Bintang</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="shirt"
+                    data-code="shirt_dino"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="shirt"
+                        data-preview-code="shirt_dino"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Kaos Dino Sage</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="shirt"
+                    data-code="shirt_overall"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="shirt"
+                        data-preview-code="shirt_overall"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Baju Terusan Ceria</strong>
+                </button>
+                            </div>
+        </div>
+                <div class="wardrobe-panel" data-panel="pants" style="display:none;">
+            <h2 style="margin:0 0 12px;font-size:1.15rem;">Pilih Celana atau Rok</h2>
+            <div class="item-grid">
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="pants"
+                    data-code="pants_sunny"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="pants"
+                        data-preview-code="pants_sunny"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Celana Biru</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="pants"
+                    data-code="pants_khaki"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="pants"
+                        data-preview-code="pants_khaki"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Celana Khaki</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="pants"
+                    data-code="pants_coral"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="pants"
+                        data-preview-code="pants_coral"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Celana Koral</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="pants"
+                    data-code="pants_mint"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="pants"
+                        data-preview-code="pants_mint"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Celana Sage</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="pants"
+                    data-code="pants_denim"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="pants"
+                        data-preview-code="pants_denim"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Celana Denim</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="pants"
+                    data-code="pants_violet"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="pants"
+                        data-preview-code="pants_violet"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Celana Lavender</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="pants"
+                    data-code="pants_skirt"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="pants"
+                        data-preview-code="pants_skirt"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Rok Lipit Ceria</strong>
+                </button>
+                            </div>
+        </div>
+                <div class="wardrobe-panel" data-panel="shoes" style="display:none;">
+            <h2 style="margin:0 0 12px;font-size:1.15rem;">Pilih Sepatu Nyaman</h2>
+            <div class="item-grid">
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="shoes"
+                    data-code="shoes_red"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="shoes"
+                        data-preview-code="shoes_red"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Sepatu Koral</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="shoes"
+                    data-code="shoes_white"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="shoes"
+                        data-preview-code="shoes_white"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Sepatu Putih</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="shoes"
+                    data-code="shoes_sandal"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="shoes"
+                        data-preview-code="shoes_sandal"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Sandal Biru</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="shoes"
+                    data-code="shoes_boots"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="shoes"
+                        data-preview-code="shoes_boots"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Sepatu Bot</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="shoes"
+                    data-code="shoes_yellow"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="shoes"
+                        data-preview-code="shoes_yellow"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Sneakers Oker</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="shoes"
+                    data-code="shoes_mint"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="shoes"
+                        data-preview-code="shoes_mint"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Sepatu Sage</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="shoes"
+                    data-code="shoes_violet"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="shoes"
+                        data-preview-code="shoes_violet"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Sepatu Bintang</strong>
+                </button>
+                            </div>
+        </div>
+                <div class="wardrobe-panel" data-panel="hat" style="display:none;">
+            <h2 style="margin:0 0 12px;font-size:1.15rem;">Pilih Topi atau Aksesori</h2>
+            <div class="item-grid">
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hat"
+                    data-code="hat_none"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hat"
+                        data-preview-code="hat_none"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Tanpa Topi</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hat"
+                    data-code="hat_cap"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hat"
+                        data-preview-code="hat_cap"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Topi Biru</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hat"
+                    data-code="hat_sun"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hat"
+                        data-preview-code="hat_sun"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Topi Pantai</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hat"
+                    data-code="hat_chef"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hat"
+                        data-preview-code="hat_chef"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Topi Koki Cilik</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hat"
+                    data-code="hat_crown"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hat"
+                        data-preview-code="hat_crown"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Mahkota Bintang</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hat"
+                    data-code="hat_cat"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hat"
+                        data-preview-code="hat_cat"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Bando Kucing</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hat"
+                    data-code="hat_propeller"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hat"
+                        data-preview-code="hat_propeller"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Topi Baling</strong>
+                </button>
+                                <button
+                    type="button"
+                    class="item-choice avatar-item-btn"
+                    data-category="hat"
+                    data-code="hat_explorer"
+                >
+                    <canvas
+                        class="pixelated item-mini-preview"
+                        width="96"
+                        height="112"
+                        data-preview-cat="hat"
+                        data-preview-code="hat_explorer"
+                    ></canvas>
+                    <strong style="font-size:0.84rem;line-height:1.2;">Topi Rimba</strong>
+                </button>
+                            </div>
+        </div>
+            </div>
+</div>
+
+<!-- Boy / Girl Character Question Popup -->
+<div class="celebrate-overlay" id="genderModalOverlay" role="dialog" aria-modal="true" aria-labelledby="genderModalTitle">
+    <div class="celebrate-box notice-box">
+        <div style="font-size:2rem;margin-bottom:4px;" aria-hidden="true">✨</div>
+        <h2 id="genderModalTitle" class="modal-title-primary">Pilih Karakter Chibimu</h2>
+        <p class="modal-body-text" style="margin-bottom:8px;">
+            Kamu ingin membuat karakter chibi <strong>Laki-laki</strong> atau <strong>Perempuan</strong>? Setelah memilih, kamu tetap bebas mengganti rambut dan bajunya!
+        </p>
+
+        <div class="gender-popup-grid">
+            <button type="button" class="gender-choice-card boy" id="chooseBoyBtn">
+                <canvas id="previewBoyCanvas" width="96" height="112" class="pixelated" style="width:76px;height:89px;"></canvas>
+                <span>👦 Laki-laki</span>
+            </button>
+            <button type="button" class="gender-choice-card girl" id="chooseGirlBtn">
+                <canvas id="previewGirlCanvas" width="96" height="112" class="pixelated" style="width:76px;height:89px;"></canvas>
+                <span>👧 Perempuan</span>
+            </button>
+        </div>
+
+        <button type="button" class="btn-kid btn-white btn-sm" id="closeGenderModalBtn" style="margin-top:6px;">
+            Atur Sendiri Nanti
+        </button>
+    </div>
+</div>
+</main>
+
+<footer class="kids-footer">
+    <div class="kids-footer-inner">
+        <span><strong>EDUCTIVE</strong> • Media Edukasi Anak • Berjalan lokal selama sesi tanpa database</span>
+        <div class="kids-footer-links">
+            <a href="/">Beranda</a>
+            <a href="/karakter">Karakter</a>
+            <a href="/room">Room Permainan</a>
+        </div>
+    </div>
+</footer>
+
+<!-- Post-Game Result Modal (non-judgmental, no "Selesai" wording) -->
+<div class="celebrate-overlay" id="celebrateOverlay" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">
+    <div class="celebrate-box">
+        <canvas id="celebrateChibi" width="96" height="112" class="pixelated modal-chibi-canvas"></canvas>
+        <h2 id="celebrateTitle" class="modal-title-primary">Hebat Sekali!</h2>
+        <p id="celebrateText" class="modal-body-text"></p>
+        <div id="celebrateStats" class="modal-badges-wrap"></div>
+        <div id="celebrateBadges" class="modal-badges-wrap"></div>
+        <div class="modal-actions-row">
+            <button type="button" class="btn-kid btn-mint" id="celebrateReplayBtn">✨ Main Lagi</button>
+            <a href="/room" class="btn-kid btn-sun">🎮 Kembali ke Room</a>
+        </div>
+    </div>
+</div>
+
+<!-- Friendly Guidance / Try-Again Modal -->
+<div class="celebrate-overlay" id="noticeOverlay" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+    <div class="celebrate-box notice-box">
+        <div id="noticeEmoji" class="notice-emoji" aria-hidden="true">💡</div>
+        <h2 id="noticeTitle" class="modal-title-warm">Yuk Coba Lagi!</h2>
+        <p id="noticeText" class="modal-body-text"></p>
+        <div id="noticeHint" class="notice-hint-box" style="display:none;"></div>
+        <div class="modal-actions-row">
+            <button type="button" class="btn-kid btn-sun" id="noticePrimaryBtn">👍 Oke, Coba Lagi</button>
+            <a href="/room" class="btn-kid btn-white" id="noticeRoomLink" style="display:none;">🎮 Kembali ke Room</a>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/js/eductive-state.js"></script>
+<script src="/assets/js/eductive-audio.js"></script>
+<script src="/assets/js/chibi-pixel.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const state = EductiveState.get();
+    const ptEl = document.getElementById('topbarPointsValue');
+    if (ptEl) ptEl.textContent = String(state.stars || 0);
+
+    // Light / Dark Theme Toggle
+    const themeBtn = document.getElementById('themeToggleBtn');
+    const metaTheme = document.getElementById('metaThemeColor');
+    const applyTheme = (mode) => {
+        const theme = EductiveState.setTheme(mode);
+        document.documentElement.setAttribute('data-theme', theme);
+        if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0F172A' : '#E8EFF6');
+        if (themeBtn) {
+            themeBtn.textContent = theme === 'dark' ? '☀️ Terang' : '🌙 Gelap';
+            themeBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+        }
+    };
+    applyTheme(EductiveState.getTheme());
+    if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+            const next = EductiveState.getTheme() === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            EductiveAudio.sfx.pop();
+        });
+    }
+
+    const toggleBtn = document.getElementById('audioToggleBtn');
+    if (toggleBtn) {
+        const refreshAudioBtn = () => {
+            const muted = EductiveAudio.isMuted();
+            toggleBtn.textContent = muted ? '🔇 Senyap' : '🔊 Suara';
+            toggleBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+        };
+        refreshAudioBtn();
+        toggleBtn.addEventListener('click', () => {
+            EductiveAudio.setMuted(!EductiveAudio.isMuted());
+            refreshAudioBtn();
+            if (!EductiveAudio.isMuted()) EductiveAudio.sfx.pop();
+        });
+    }
+
+    const topCanvas = document.getElementById('topbarChibiCanvas');
+    if (topCanvas && window.EductiveChibi) {
+        window.topbarChibi = EductiveChibi.mount(topCanvas, state.avatar, { state: 'idle' });
+    }
+
+    const celebrateOverlay = document.getElementById('celebrateOverlay');
+    const replayBtn = document.getElementById('celebrateReplayBtn');
+    if (replayBtn) {
+        replayBtn.addEventListener('click', () => {
+            celebrateOverlay.classList.remove('show');
+        });
+    }
+
+    const noticeOverlay = document.getElementById('noticeOverlay');
+    const noticeBtn = document.getElementById('noticePrimaryBtn');
+    if (noticeBtn) {
+        noticeBtn.addEventListener('click', () => {
+            noticeOverlay.classList.remove('show');
+        });
+    }
+
+    if (noticeOverlay) {
+        noticeOverlay.addEventListener('click', (e) => {
+            if (e.target === noticeOverlay) {
+                noticeOverlay.classList.remove('show');
+                if (typeof window._activeNoticeClose === 'function') {
+                    window._activeNoticeClose();
+                    window._activeNoticeClose = null;
+                }
+            }
+        });
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && noticeOverlay && noticeOverlay.classList.contains('show')) {
+            noticeOverlay.classList.remove('show');
+            if (typeof window._activeNoticeClose === 'function') {
+                window._activeNoticeClose();
+                window._activeNoticeClose = null;
+            }
+        }
+    });
+});
+
+window.refreshTopbarState = function () {
+    const state = EductiveState.get();
+    const ptEl = document.getElementById('topbarPointsValue');
+    if (ptEl) ptEl.textContent = String(state.stars || 0);
+    if (window.topbarChibi) {
+        window.topbarChibi.setConfig(state.avatar);
+    }
+};
+
+window.showEductiveCelebration = function (title, text, totalStars, newBadges, onReplay, statsList) {
+    window.refreshTopbarState();
+    if (typeof totalStars === 'number') {
+        const ptEl = document.getElementById('topbarPointsValue');
+        if (ptEl) ptEl.textContent = String(totalStars);
+    }
+
+    const overlay = document.getElementById('celebrateOverlay');
+    document.getElementById('celebrateTitle').textContent = title || 'Hebat Sekali!';
+    document.getElementById('celebrateText').textContent = text || '';
+
+    const statsWrap = document.getElementById('celebrateStats');
+    statsWrap.innerHTML = '';
+    if (Array.isArray(statsList)) {
+        statsList.forEach((txt) => {
+            const pill = document.createElement('span');
+            pill.className = 'stat-chip';
+            pill.textContent = txt;
+            statsWrap.appendChild(pill);
+        });
+    }
+
+    const badgesWrap = document.getElementById('celebrateBadges');
+    badgesWrap.innerHTML = '';
+    if (Array.isArray(newBadges) && newBadges.length > 0) {
+        newBadges.forEach((b) => {
+            const pill = document.createElement('span');
+            pill.className = 'stat-chip mint';
+            pill.textContent = `${b.icon || '🏅'} Lencana Baru: ${b.name}`;
+            badgesWrap.appendChild(pill);
+        });
+    }
+
+    const cCanvas = document.getElementById('celebrateChibi');
+    if (cCanvas) {
+        EductiveChibi.mount(cCanvas, EductiveState.getAvatar(), { state: 'jump' });
+    }
+
+    const replayBtn = document.getElementById('celebrateReplayBtn');
+    replayBtn.onclick = () => {
+        overlay.classList.remove('show');
+        if (typeof onReplay === 'function') onReplay();
+    };
+
+    EductiveAudio.sfx.win();
+    overlay.classList.add('show');
+};
+
+window.showEductiveNotice = function (options) {
+    const opts = options || {};
+    const overlay = document.getElementById('noticeOverlay');
+    document.getElementById('noticeEmoji').textContent = opts.emoji || '💡';
+    document.getElementById('noticeTitle').textContent = opts.title || 'Yuk Coba Lagi!';
+    document.getElementById('noticeText').textContent = opts.text || '';
+
+    const hintEl = document.getElementById('noticeHint');
+    if (opts.hint) {
+        hintEl.textContent = opts.hint;
+        hintEl.style.display = 'block';
+    } else {
+        hintEl.style.display = 'none';
+    }
+
+    const roomLink = document.getElementById('noticeRoomLink');
+    roomLink.style.display = opts.showRoomButton ? 'inline-flex' : 'none';
+
+    const primaryBtn = document.getElementById('noticePrimaryBtn');
+    primaryBtn.textContent = opts.buttonLabel || '👍 Oke, Coba Lagi';
+
+    window._activeNoticeClose = typeof opts.onClose === 'function' ? opts.onClose : null;
+    primaryBtn.onclick = () => {
+        overlay.classList.remove('show');
+        if (typeof opts.onClose === 'function') {
+            opts.onClose();
+        }
+        window._activeNoticeClose = null;
+    };
+
+    overlay.classList.add('show');
+    primaryBtn.focus();
+};
+</script>
+<script>
+const GENDER_PRESETS = {"boy":{"label":"Laki-laki","hair_style":"hair_short","shirt_code":"shirt_eductive","pants_code":"pants_sunny","shoes_code":"shoes_red","hat_code":"hat_none"},"girl":{"label":"Perempuan","hair_style":"hair_pigtails","shirt_code":"shirt_insang","pants_code":"pants_skirt","shoes_code":"shoes_white","hat_code":"hat_none"}};
+
+document.addEventListener('DOMContentLoaded', () => {
+    let avatarDraft = Object.assign({}, EductiveState.getAvatar());
+    const studioChibi = EductiveChibi.mount('studioChibiCanvas', avatarDraft, {
+        state: 'idle',
+        roam: true,
+    });
+
+    function fieldForCategory(cat) {
+        return cat === 'hair' ? 'hair_style' : cat + '_code';
+    }
+
+    function syncActiveButtons() {
+        ['hair', 'hat', 'shirt', 'pants', 'shoes'].forEach((cat) => {
+            const currentCode = avatarDraft[fieldForCategory(cat)];
+            document.querySelectorAll(`.avatar-item-btn[data-category="${cat}"]`).forEach((btn) => {
+                btn.classList.toggle('active', btn.dataset.code === currentCode);
+            });
+        });
+
+        document.querySelectorAll('.gender-quick-btn').forEach((btn) => {
+            const active = btn.dataset.gender === avatarDraft.gender;
+            btn.classList.toggle('btn-primary', active);
+            btn.classList.toggle('btn-white', !active);
+        });
+
+        document.querySelectorAll('.skin-btn').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.skin.toUpperCase() === (avatarDraft.skin_tone || '').toUpperCase());
+        });
+
+        document.querySelectorAll('.hair-color-btn').forEach((btn) => {
+            btn.classList.toggle('active', btn.dataset.hairColor.toUpperCase() === (avatarDraft.hair_color || '').toUpperCase());
+        });
+    }
+
+    function renderMiniPreviews() {
+        document.querySelectorAll('.item-mini-preview').forEach((c) => {
+            const cat = c.dataset.previewCat;
+            const code = c.dataset.previewCode;
+            EductiveChibi.drawStatic(c, {
+                gender:     avatarDraft.gender || 'boy',
+                hair_style: cat === 'hair'  ? code : avatarDraft.hair_style,
+                hat_code:   cat === 'hat'   ? code : avatarDraft.hat_code,
+                shirt_code: cat === 'shirt' ? code : avatarDraft.shirt_code,
+                pants_code: cat === 'pants' ? code : avatarDraft.pants_code,
+                shoes_code: cat === 'shoes' ? code : avatarDraft.shoes_code,
+                skin_tone:  avatarDraft.skin_tone || '#FFD4B2',
+                hair_color: avatarDraft.hair_color || '#3B2F2F',
+            });
+        });
+    }
+
+    function applyGenderPreset(gender) {
+        const preset = GENDER_PRESETS[gender];
+        if (!preset) return;
+        avatarDraft.gender = gender;
+        avatarDraft.hair_style = preset.hair_style;
+        avatarDraft.shirt_code = preset.shirt_code;
+        avatarDraft.pants_code = preset.pants_code;
+        avatarDraft.shoes_code = preset.shoes_code;
+        avatarDraft.hat_code = preset.hat_code;
+        EductiveState.saveAvatar(avatarDraft, true);
+        syncActiveButtons();
+        renderMiniPreviews();
+        studioChibi.setConfig(avatarDraft);
+        studioChibi.celebrate(900);
+        window.refreshTopbarState();
+    }
+
+    syncActiveButtons();
+    renderMiniPreviews();
+
+    // Render Boy & Girl Previews inside popup
+    const boyCanvas = document.getElementById('previewBoyCanvas');
+    const girlCanvas = document.getElementById('previewGirlCanvas');
+    if (boyCanvas && GENDER_PRESETS.boy) {
+        EductiveChibi.drawStatic(boyCanvas, Object.assign({}, avatarDraft, GENDER_PRESETS.boy, { gender: 'boy' }));
+    }
+    if (girlCanvas && GENDER_PRESETS.girl) {
+        EductiveChibi.drawStatic(girlCanvas, Object.assign({}, avatarDraft, GENDER_PRESETS.girl, { gender: 'girl' }));
+    }
+
+    const genderModal = document.getElementById('genderModalOverlay');
+    const openGenderModal = () => genderModal.classList.add('show');
+    const closeGenderModal = () => genderModal.classList.remove('show');
+
+    if (!EductiveState.get().genderChosen) {
+        openGenderModal();
+    }
+
+    document.getElementById('openGenderModalBtn').addEventListener('click', () => {
+        EductiveAudio.sfx.pop();
+        openGenderModal();
+    });
+
+    document.getElementById('chooseBoyBtn').addEventListener('click', () => {
+        EductiveAudio.sfx.pop();
+        applyGenderPreset('boy');
+        closeGenderModal();
+    });
+
+    document.getElementById('chooseGirlBtn').addEventListener('click', () => {
+        EductiveAudio.sfx.pop();
+        applyGenderPreset('girl');
+        closeGenderModal();
+    });
+
+    document.getElementById('closeGenderModalBtn').addEventListener('click', () => {
+        EductiveState.markGenderChosen(avatarDraft.gender);
+        closeGenderModal();
+    });
+
+    document.querySelectorAll('.gender-quick-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            EductiveAudio.sfx.pop();
+            applyGenderPreset(btn.dataset.gender);
+        });
+    });
+
+    document.getElementById('poseIdleBtn').addEventListener('click', () => studioChibi.setState('idle'));
+    document.getElementById('poseWalkBtn').addEventListener('click', () => studioChibi.setState('walk'));
+    document.getElementById('poseJumpBtn').addEventListener('click', () => studioChibi.setState('jump'));
+
+    // Tab switching
+    document.querySelectorAll('.tab-pill').forEach((tab) => {
+        tab.addEventListener('click', () => {
+            EductiveAudio.sfx.pop();
+            document.querySelectorAll('.tab-pill').forEach((t) => {
+                t.classList.remove('active');
+                t.setAttribute('aria-selected', 'false');
+            });
+            tab.classList.add('active');
+            tab.setAttribute('aria-selected', 'true');
+            const target = tab.dataset.tab;
+            document.querySelectorAll('.wardrobe-panel').forEach((p) => {
+                p.style.display = p.dataset.panel === target ? '' : 'none';
+            });
+        });
+    });
+
+    // Item selection (hair, shirt, pants, shoes, hat)
+    document.querySelectorAll('.avatar-item-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            const cat = btn.dataset.category;
+            avatarDraft[fieldForCategory(cat)] = btn.dataset.code;
+            syncActiveButtons();
+            renderMiniPreviews();
+            studioChibi.setConfig(avatarDraft);
+            studioChibi.celebrate(850);
+            EductiveState.saveAvatar(avatarDraft, true);
+            window.refreshTopbarState();
+            EductiveAudio.sfx.pop();
+        });
+    });
+
+    // Skin tone selection
+    document.querySelectorAll('.skin-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            avatarDraft.skin_tone = btn.dataset.skin;
+            syncActiveButtons();
+            renderMiniPreviews();
+            studioChibi.setConfig(avatarDraft);
+            EductiveState.saveAvatar(avatarDraft, true);
+            window.refreshTopbarState();
+            EductiveAudio.sfx.pop();
+        });
+    });
+
+    // Hair color selection
+    document.querySelectorAll('.hair-color-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            avatarDraft.hair_color = btn.dataset.hairColor;
+            syncActiveButtons();
+            renderMiniPreviews();
+            studioChibi.setConfig(avatarDraft);
+            EductiveState.saveAvatar(avatarDraft, true);
+            window.refreshTopbarState();
+            EductiveAudio.sfx.pop();
+        });
+    });
+
+    // Reset avatar
+    document.getElementById('resetAvatarBtn').addEventListener('click', () => {
+        const fresh = EductiveState.resetAvatar();
+        avatarDraft = Object.assign({}, fresh.avatar);
+        syncActiveButtons();
+        renderMiniPreviews();
+        studioChibi.setConfig(avatarDraft);
+        window.refreshTopbarState();
+        EductiveAudio.sfx.pop();
+        document.getElementById('saveAvatarStatus').textContent = '🔄 Gaya karakter dikembalikan ke awal.';
+        openGenderModal();
+    });
+
+    // Confirm and enter game room
+    document.getElementById('saveAndGoBtn').addEventListener('click', () => {
+        EductiveState.saveAvatar(avatarDraft, true);
+        window.refreshTopbarState();
+        studioChibi.celebrate(1000);
+        EductiveAudio.sfx.win();
+        document.getElementById('saveAvatarStatus').textContent = '✨ Gaya siap! Menuju Room Permainan...';
+        setTimeout(() => {
+            window.location.href = '/room';
+        }, 420);
+    });
+});
+</script>
+</body>
+</html>

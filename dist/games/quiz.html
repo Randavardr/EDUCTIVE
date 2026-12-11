@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" id="metaThemeColor" content="#E8EFF6">
+    <title>Kuis Edukasi — EDUCTIVE</title>
+    <script>
+        (function () {
+            try {
+                var savedTheme = sessionStorage.getItem('eductive_session_theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                    var meta = document.getElementById('metaThemeColor');
+                    if (meta) meta.setAttribute('content', savedTheme === 'dark' ? '#0F172A' : '#E8EFF6');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/eductive.css">
+</head>
+<body class="kids-body">
+
+<header class="kids-topbar">
+    <div class="kids-topbar-inner">
+        <a href="/" class="brand-pill">
+            <span class="brand-badge" aria-hidden="true">★</span>
+            <span>
+                EDUCTIVE
+                <small class="brand-sub">Edukasi &amp; Permainan Anak</small>
+            </span>
+        </a>
+
+        <nav class="topbar-status" aria-label="Navigasi Utama">
+            <a href="/karakter" class="stat-chip chip-avatar" title="Atur Karakter Chibi">
+                <canvas id="topbarChibiCanvas" width="48" height="56" class="pixelated topbar-chibi-canvas"></canvas>
+                <span>Karakter</span>
+            </a>
+
+            <span class="stat-chip" id="topbarPoints" aria-live="polite">
+                <span aria-hidden="true">⭐</span>
+                <span id="topbarPointsValue">0</span>
+                <span class="chip-unit">Bintang</span>
+            </span>
+
+            <button type="button" id="themeToggleBtn" class="btn-kid btn-white btn-sm" aria-label="Ganti Tema Terang atau Gelap">
+                🌙 Gelap
+            </button>
+
+            <button type="button" id="audioToggleBtn" class="btn-kid btn-white btn-sm" aria-label="Atur Suara">
+                🔊 Suara
+            </button>
+
+                            <a href="/room" class="btn-kid btn-sun btn-sm">🎮 Room</a>
+            
+                    </nav>
+    </div>
+</header>
+
+<main class="kids-container">
+    <!-- Level Selection Screen -->
+<div id="quizLobby" class="kid-card" style="max-width:780px;margin:0 auto;text-align:center;">
+    <div style="display:flex;justify-content:flex-end;">
+        <a href="/room" class="btn-kid btn-white btn-sm">⬅️ Kembali ke Room</a>
+    </div>
+    <canvas id="quizLobbyChibi" width="96" height="112" class="pixelated hero-chibi-canvas" style="margin:0 auto;"></canvas>
+    <h1 style="margin:6px 0;color:var(--accent-sun-text);font-size:clamp(1.4rem, 3vw, 1.85rem);">❓ Kuis Edukasi EDUCTIVE</h1>
+    <p class="muted-copy" style="margin:0 0 14px;font-size:0.96rem;">
+        Pilih tingkat kesulitan soal tentang kebersihan, sopan santun ruang bersama, dan Kota Pontianak!
+    </p>
+
+    <div class="quiz-rule-banner" role="note">
+        ⭐ <strong>Aturan Poin:</strong> Jawab benar minimal <strong>3 dari 5 soal</strong> di level pilihanmu untuk memperoleh poin Bintang dan Lencana!
+    </div>
+
+    <div class="mobile-guide-strip" style="text-align:left;" role="note">
+        <span>📱 <strong>Tips HP / iPhone:</strong> Ketuk pilihan jawaban A, B, C, atau D. Kamu bisa menekan tombol 🔊 Bacakan saat soal tampil.</span>
+    </div>
+
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;">
+        <button type="button" class="btn-kid btn-mint start-quiz-btn" data-diff="easy" data-label="Mudah" style="flex-direction:column;padding:16px;min-height:106px;">
+            <span style="font-size:1.6rem;">🌱</span>
+            <span>Level Mudah</span>
+            <small style="font-weight:700;opacity:0.92;">10 Bintang / Jawaban Benar</small>
+        </button>
+        <button type="button" class="btn-kid btn-sun start-quiz-btn" data-diff="medium" data-label="Sedang" style="flex-direction:column;padding:16px;min-height:106px;">
+            <span style="font-size:1.6rem;">🌟</span>
+            <span>Level Sedang</span>
+            <small style="font-weight:700;opacity:0.92;">15 Bintang / Jawaban Benar</small>
+        </button>
+        <button type="button" class="btn-kid btn-coral start-quiz-btn" data-diff="hard" data-label="Sulit" style="flex-direction:column;padding:16px;min-height:106px;">
+            <span style="font-size:1.6rem;">🚀</span>
+            <span>Level Sulit</span>
+            <small style="font-weight:700;opacity:0.94;">20 Bintang / Jawaban Benar</small>
+        </button>
+    </div>
+</div>
+
+<!-- Quiz Play Screen -->
+<div id="quizPlay" class="kid-card" style="max-width:820px;margin:0 auto;display:none;">
+    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:12px;">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="stat-chip" id="quizProgressChip">Soal 1 / 5</span>
+            <span class="stat-chip mint">Benar: <span id="quizCorrectChip">0</span> / 3 min.</span>
+        </div>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <span class="stat-chip">Calon Poin: <span id="quizLiveScore">0</span> ⭐</span>
+            <button type="button" id="readQuestionBtn" class="btn-kid btn-primary btn-sm">🔊 Bacakan</button>
+            <button type="button" id="quitQuizBtn" class="btn-kid btn-white btn-sm">⬅️ Pilih Level</button>
+        </div>
+    </div>
+
+    <div class="quiz-question-box">
+        <canvas id="quizPlayChibi" width="96" height="112" class="pixelated helper-chibi-canvas"></canvas>
+        <h2 id="quizQuestionText" style="margin:0;font-size:clamp(1.06rem, 2.5vw, 1.28rem);flex:1;min-width:200px;"></h2>
+    </div>
+
+    <div class="quiz-options" id="quizOptions"></div>
+
+    <div id="quizFeedback" style="display:none;margin-top:14px;padding:13px 15px;border-radius:15px;font-weight:700;font-size:0.95rem;" aria-live="polite"></div>
+
+    <div style="margin-top:14px;text-align:right;">
+        <button type="button" id="nextQuestionBtn" class="btn-kid btn-sun" style="display:none;">
+            Soal Berikutnya ➜
+        </button>
+    </div>
+</div>
+</main>
+
+<footer class="kids-footer">
+    <div class="kids-footer-inner">
+        <span><strong>EDUCTIVE</strong> • Media Edukasi Anak • Berjalan lokal selama sesi tanpa database</span>
+        <div class="kids-footer-links">
+            <a href="/">Beranda</a>
+            <a href="/karakter">Karakter</a>
+            <a href="/room">Room Permainan</a>
+        </div>
+    </div>
+</footer>
+
+<!-- Post-Game Result Modal (non-judgmental, no "Selesai" wording) -->
+<div class="celebrate-overlay" id="celebrateOverlay" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">
+    <div class="celebrate-box">
+        <canvas id="celebrateChibi" width="96" height="112" class="pixelated modal-chibi-canvas"></canvas>
+        <h2 id="celebrateTitle" class="modal-title-primary">Hebat Sekali!</h2>
+        <p id="celebrateText" class="modal-body-text"></p>
+        <div id="celebrateStats" class="modal-badges-wrap"></div>
+        <div id="celebrateBadges" class="modal-badges-wrap"></div>
+        <div class="modal-actions-row">
+            <button type="button" class="btn-kid btn-mint" id="celebrateReplayBtn">✨ Main Lagi</button>
+            <a href="/room" class="btn-kid btn-sun">🎮 Kembali ke Room</a>
+        </div>
+    </div>
+</div>
+
+<!-- Friendly Guidance / Try-Again Modal -->
+<div class="celebrate-overlay" id="noticeOverlay" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+    <div class="celebrate-box notice-box">
+        <div id="noticeEmoji" class="notice-emoji" aria-hidden="true">💡</div>
+        <h2 id="noticeTitle" class="modal-title-warm">Yuk Coba Lagi!</h2>
+        <p id="noticeText" class="modal-body-text"></p>
+        <div id="noticeHint" class="notice-hint-box" style="display:none;"></div>
+        <div class="modal-actions-row">
+            <button type="button" class="btn-kid btn-sun" id="noticePrimaryBtn">👍 Oke, Coba Lagi</button>
+            <a href="/room" class="btn-kid btn-white" id="noticeRoomLink" style="display:none;">🎮 Kembali ke Room</a>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/js/eductive-state.js"></script>
+<script src="/assets/js/eductive-audio.js"></script>
+<script src="/assets/js/chibi-pixel.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const state = EductiveState.get();
+    const ptEl = document.getElementById('topbarPointsValue');
+    if (ptEl) ptEl.textContent = String(state.stars || 0);
+
+    // Light / Dark Theme Toggle
+    const themeBtn = document.getElementById('themeToggleBtn');
+    const metaTheme = document.getElementById('metaThemeColor');
+    const applyTheme = (mode) => {
+        const theme = EductiveState.setTheme(mode);
+        document.documentElement.setAttribute('data-theme', theme);
+        if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0F172A' : '#E8EFF6');
+        if (themeBtn) {
+            themeBtn.textContent = theme === 'dark' ? '☀️ Terang' : '🌙 Gelap';
+            themeBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+        }
+    };
+    applyTheme(EductiveState.getTheme());
+    if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+            const next = EductiveState.getTheme() === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            EductiveAudio.sfx.pop();
+        });
+    }
+
+    const toggleBtn = document.getElementById('audioToggleBtn');
+    if (toggleBtn) {
+        const refreshAudioBtn = () => {
+            const muted = EductiveAudio.isMuted();
+            toggleBtn.textContent = muted ? '🔇 Senyap' : '🔊 Suara';
+            toggleBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+        };
+        refreshAudioBtn();
+        toggleBtn.addEventListener('click', () => {
+            EductiveAudio.setMuted(!EductiveAudio.isMuted());
+            refreshAudioBtn();
+            if (!EductiveAudio.isMuted()) EductiveAudio.sfx.pop();
+        });
+    }
+
+    const topCanvas = document.getElementById('topbarChibiCanvas');
+    if (topCanvas && window.EductiveChibi) {
+        window.topbarChibi = EductiveChibi.mount(topCanvas, state.avatar, { state: 'idle' });
+    }
+
+    const celebrateOverlay = document.getElementById('celebrateOverlay');
+    const replayBtn = document.getElementById('celebrateReplayBtn');
+    if (replayBtn) {
+        replayBtn.addEventListener('click', () => {
+            celebrateOverlay.classList.remove('show');
+        });
+    }
+
+    const noticeOverlay = document.getElementById('noticeOverlay');
+    const noticeBtn = document.getElementById('noticePrimaryBtn');
+    if (noticeBtn) {
+        noticeBtn.addEventListener('click', () => {
+            noticeOverlay.classList.remove('show');
+        });
+    }
+
+    if (noticeOverlay) {
+        noticeOverlay.addEventListener('click', (e) => {
+            if (e.target === noticeOverlay) {
+                noticeOverlay.classList.remove('show');
+                if (typeof window._activeNoticeClose === 'function') {
+                    window._activeNoticeClose();
+                    window._activeNoticeClose = null;
+                }
+            }
+        });
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && noticeOverlay && noticeOverlay.classList.contains('show')) {
+            noticeOverlay.classList.remove('show');
+            if (typeof window._activeNoticeClose === 'function') {
+                window._activeNoticeClose();
+                window._activeNoticeClose = null;
+            }
+        }
+    });
+});
+
+window.refreshTopbarState = function () {
+    const state = EductiveState.get();
+    const ptEl = document.getElementById('topbarPointsValue');
+    if (ptEl) ptEl.textContent = String(state.stars || 0);
+    if (window.topbarChibi) {
+        window.topbarChibi.setConfig(state.avatar);
+    }
+};
+
+window.showEductiveCelebration = function (title, text, totalStars, newBadges, onReplay, statsList) {
+    window.refreshTopbarState();
+    if (typeof totalStars === 'number') {
+        const ptEl = document.getElementById('topbarPointsValue');
+        if (ptEl) ptEl.textContent = String(totalStars);
+    }
+
+    const overlay = document.getElementById('celebrateOverlay');
+    document.getElementById('celebrateTitle').textContent = title || 'Hebat Sekali!';
+    document.getElementById('celebrateText').textContent = text || '';
+
+    const statsWrap = document.getElementById('celebrateStats');
+    statsWrap.innerHTML = '';
+    if (Array.isArray(statsList)) {
+        statsList.forEach((txt) => {
+            const pill = document.createElement('span');
+            pill.className = 'stat-chip';
+            pill.textContent = txt;
+            statsWrap.appendChild(pill);
+        });
+    }
+
+    const badgesWrap = document.getElementById('celebrateBadges');
+    badgesWrap.innerHTML = '';
+    if (Array.isArray(newBadges) && newBadges.length > 0) {
+        newBadges.forEach((b) => {
+            const pill = document.createElement('span');
+            pill.className = 'stat-chip mint';
+            pill.textContent = `${b.icon || '🏅'} Lencana Baru: ${b.name}`;
+            badgesWrap.appendChild(pill);
+        });
+    }
+
+    const cCanvas = document.getElementById('celebrateChibi');
+    if (cCanvas) {
+        EductiveChibi.mount(cCanvas, EductiveState.getAvatar(), { state: 'jump' });
+    }
+
+    const replayBtn = document.getElementById('celebrateReplayBtn');
+    replayBtn.onclick = () => {
+        overlay.classList.remove('show');
+        if (typeof onReplay === 'function') onReplay();
+    };
+
+    EductiveAudio.sfx.win();
+    overlay.classList.add('show');
+};
+
+window.showEductiveNotice = function (options) {
+    const opts = options || {};
+    const overlay = document.getElementById('noticeOverlay');
+    document.getElementById('noticeEmoji').textContent = opts.emoji || '💡';
+    document.getElementById('noticeTitle').textContent = opts.title || 'Yuk Coba Lagi!';
+    document.getElementById('noticeText').textContent = opts.text || '';
+
+    const hintEl = document.getElementById('noticeHint');
+    if (opts.hint) {
+        hintEl.textContent = opts.hint;
+        hintEl.style.display = 'block';
+    } else {
+        hintEl.style.display = 'none';
+    }
+
+    const roomLink = document.getElementById('noticeRoomLink');
+    roomLink.style.display = opts.showRoomButton ? 'inline-flex' : 'none';
+
+    const primaryBtn = document.getElementById('noticePrimaryBtn');
+    primaryBtn.textContent = opts.buttonLabel || '👍 Oke, Coba Lagi';
+
+    window._activeNoticeClose = typeof opts.onClose === 'function' ? opts.onClose : null;
+    primaryBtn.onclick = () => {
+        overlay.classList.remove('show');
+        if (typeof opts.onClose === 'function') {
+            opts.onClose();
+        }
+        window._activeNoticeClose = null;
+    };
+
+    overlay.classList.add('show');
+    primaryBtn.focus();
+};
+</script>
+<script>
+const QUIZ_BANK = {"easy":[{"id":"e1","question":"Di kota manakah Tugu Khatulistiwa berada?","options":{"A":"Kota Pontianak","B":"Kota Bandung","C":"Kota Surabaya","D":"Kota Malang"},"correct":"A","points":10,"feedback":"Tugu Khatulistiwa adalah ikon terkenal di Kota Pontianak, Kalimantan Barat."},{"id":"e2","question":"Apa warna tempat sampah untuk sisa buah dan daun?","options":{"A":"Hijau (Organik)","B":"Ungu","C":"Hitam Pekat","D":"Merah Muda"},"correct":"A","points":10,"feedback":"Tempat sampah hijau digunakan untuk sampah organik seperti kulit buah dan daun."},{"id":"e3","question":"Setelah selesai bermain balok atau puzzle, apa yang sebaiknya kita lakukan?","options":{"A":"Membiarkannya berantakan","B":"Merapikannya kembali ke tempatnya","C":"Menyembunyikannya di kolong","D":"Langsung berlari pergi"},"correct":"B","points":10,"feedback":"Merapikan mainan membuat ruang bermain tetap rapi dan nyaman untuk teman lain."},{"id":"e4","question":"Sungai besar yang melintasi Kota Pontianak bernama sungai...","options":{"A":"Sungai Musi","B":"Sungai Mahakam","C":"Sungai Kapuas","D":"Sungai Bengawan Solo"},"correct":"C","points":10,"feedback":"Sungai Kapuas adalah sungai terpanjang di Indonesia yang mengalir melalui Pontianak."},{"id":"e5","question":"Saat berjalan di lorong penginapan atau ruang umum, sikap yang baik adalah...","options":{"A":"Berteriak keras","B":"Berlari kencang sambil mendorong","C":"Berjalan tenang dan sopan","D":"Mengetuk semua pintu kamar"},"correct":"C","points":10,"feedback":"Berjalan tenang menjaga kenyamanan tamu lain yang sedang beristirahat."}],"medium":[{"id":"m1","question":"Botol plastik bekas dan kaleng minuman sebaiknya dimasukkan ke tempat sampah...","options":{"A":"Organik","B":"Anorganik \/ Daur Ulang","C":"Sisa Makanan","D":"Kolam Air"},"correct":"B","points":15,"feedback":"Botol plastik dan kaleng termasuk sampah anorganik yang bisa didaur ulang."},{"id":"m2","question":"Garis khatulistiwa yang melewati Kota Pontianak berada pada garis lintang...","options":{"A":"0 derajat","B":"45 derajat","C":"90 derajat","D":"180 derajat"},"correct":"A","points":15,"feedback":"Garis khatulistiwa berada tepat di posisi 0\u00b0 yang membelah bumi utara dan selatan."},{"id":"m3","question":"Jika kita ingin mencoba permainan di ruang bermain bersama teman baru, kita sebaiknya...","options":{"A":"Merebut mainan teman","B":"Mengantre dan bergantian dengan ramah","C":"Menangis keras","D":"Mengambil semua mainan"},"correct":"B","points":15,"feedback":"Mengantre dan bergantian membuat suasana bermain jadi rukun dan menyenangkan."},{"id":"m4","question":"Baterai bekas mainan dan lampu pecah termasuk kategori sampah...","options":{"A":"Organik","B":"B3 (Bahan Berbahaya & Beracun)","C":"Kompos Taman","D":"Kertas Lipat"},"correct":"B","points":15,"feedback":"Baterai dan lampu mengandung bahan khusus sehingga perlu dipisah ke kategori B3."},{"id":"m5","question":"Apa manfaat mengikuti kegiatan mewarnai dan menyusun puzzle untuk anak?","options":{"A":"Membuat cepat mengantuk saja","B":"Melatih kreativitas, warna, dan ketelitian","C":"Membuat kamar kotor","D":"Tidak ada manfaatnya"},"correct":"B","points":15,"feedback":"Mewarnai melatih kreativitas warna, sedangkan puzzle melatih logika dan ketelitian."}],"hard":[{"id":"h1","question":"Mengapa sampah organik seperti kulit pisang dipisahkan dari plastik?","options":{"A":"Karena organik mudah membusuk dan dapat diolah menjadi kompos","B":"Karena plastik bisa dimakan ikan","C":"Supaya tempat sampah terlihat penuh","D":"Karena warnanya sama saja"},"correct":"A","points":20,"feedback":"Sampah organik cepat terurai menjadi kompos, sedangkan plastik perlu didaur ulang terpisah."},{"id":"h2","question":"Kain tradisional khas Kota Pontianak yang bercorak garis warna-warni cerah dikenal sebagai...","options":{"A":"Kain Corak Insang","B":"Kain Ulos","C":"Kain Sasirangan","D":"Kain Songket Palembang"},"correct":"A","points":20,"feedback":"Kain Corak Insang adalah kain tenun khas Pontianak dengan motif menyerupai insang ikan."},{"id":"h3","question":"Jika kamu melihat keran air di kamar atau wastafel masih menetes setelah dipakai, tindakan terbaik adalah...","options":{"A":"Membiarkannya terus mengalir","B":"Memastikan keran ditutup rapat untuk menghemat air","C":"Menutupnya dengan tisu","D":"Meninggalkannya begitu saja"},"correct":"B","points":20,"feedback":"Menutup keran rapat membantu menghemat air bersih dan menjaga lingkungan."},{"id":"h4","question":"Peristiwa alam unik di Tugu Khatulistiwa saat matahari tepat berada di atas garis khatulistiwa disebut...","options":{"A":"Gerhana Bulan","B":"Titik Kulminasi Matahari","C":"Pasang Surut","D":"Hujan Meteor"},"correct":"B","points":20,"feedback":"Saat titik kulminasi matahari di Pontianak, bayangan benda tegak tampak menghilang sejenak."},{"id":"h5","question":"Dalam aplikasi edukasi EDUCTIVE, mengapa kita diajak mencoba berbagai mini-game setelah memilih karakter?","options":{"A":"Untuk belajar sambil bermain secara interaktif dan mandiri","B":"Untuk membuat akun media sosial","C":"Untuk memesan kamar secara langsung","D":"Agar lupa merapikan mainan"},"correct":"A","points":20,"feedback":"EDUCTIVE dirancang sebagai media belajar dan bermain interaktif yang ramah anak."}]};
+const MIN_PASS_CORRECT = 3;
+
+let quizQuestions = [];
+let currentIdx = 0;
+let quizScore = 0;
+let correctCount = 0;
+let currentDiff = 'easy';
+let currentDiffLabel = 'Mudah';
+let quizPlayChibi = null;
+
+function startQuizLevel(diff, label) {
+    currentDiff = diff;
+    currentDiffLabel = label || diff;
+    const pool = Array.isArray(QUIZ_BANK[diff]) ? [...QUIZ_BANK[diff]] : [];
+    quizQuestions = pool.sort(() => Math.random() - 0.5);
+    currentIdx = 0;
+    quizScore = 0;
+    correctCount = 0;
+    document.getElementById('quizLiveScore').textContent = '0';
+    document.getElementById('quizCorrectChip').textContent = '0';
+    document.getElementById('quizLobby').style.display = 'none';
+    document.getElementById('quizPlay').style.display = 'block';
+    renderQuestion();
+}
+
+function renderQuestion() {
+    const q = quizQuestions[currentIdx];
+    document.getElementById('quizProgressChip').textContent = `Soal ${currentIdx + 1} / ${quizQuestions.length}`;
+    document.getElementById('quizQuestionText').textContent = q.question;
+
+    const fb = document.getElementById('quizFeedback');
+    fb.style.display = 'none';
+    document.getElementById('nextQuestionBtn').style.display = 'none';
+
+    const optsWrap = document.getElementById('quizOptions');
+    optsWrap.innerHTML = '';
+
+    Object.entries(q.options).forEach(([letter, text]) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'quiz-opt-btn';
+        btn.dataset.letter = letter;
+        btn.innerHTML = `<span style="width:34px;height:34px;border-radius:10px;background:var(--accent-sky-soft);color:var(--accent-sky-text);display:inline-flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">${letter}</span><span></span>`;
+        btn.querySelector('span:last-child').textContent = text;
+        btn.addEventListener('click', () => handleAnswer(letter, btn, q));
+        optsWrap.appendChild(btn);
+    });
+}
+
+function handleAnswer(chosen, btn, q) {
+    const allBtns = document.querySelectorAll('.quiz-opt-btn');
+    allBtns.forEach((b) => { b.disabled = true; });
+
+    const fb = document.getElementById('quizFeedback');
+    fb.style.display = 'block';
+
+    if (chosen === q.correct) {
+        btn.classList.add('is-correct');
+        correctCount++;
+        quizScore += parseInt(q.points || 10, 10);
+        document.getElementById('quizLiveScore').textContent = String(quizScore);
+        document.getElementById('quizCorrectChip').textContent = String(correctCount);
+        fb.style.background = 'var(--accent-mint-soft)';
+        fb.style.border = '2px solid var(--accent-mint)';
+        fb.style.color = 'var(--accent-mint-text)';
+        fb.textContent = '🎉 Wah, tepat sekali! ' + (q.feedback || 'Hebat!');
+        EductiveAudio.sfx.correct();
+        quizPlayChibi.celebrate(1400);
+    } else {
+        btn.classList.add('is-wrong');
+        allBtns.forEach((b) => {
+            if (b.dataset.letter === q.correct) {
+                b.classList.add('is-correct');
+            }
+        });
+        fb.style.background = 'var(--accent-sun-soft)';
+        fb.style.border = '2px solid var(--accent-sun)';
+        fb.style.color = 'var(--accent-sun-text)';
+        fb.textContent = `💡 Bagus sudah berani mencoba! Jawaban yang tepat adalah ${q.correct}. ${q.feedback || ''}`;
+        EductiveAudio.sfx.pop();
+    }
+
+    const nextBtn = document.getElementById('nextQuestionBtn');
+    nextBtn.textContent = (currentIdx + 1 < quizQuestions.length) ? 'Soal Berikutnya ➜' : '🌟 Lihat Hasil Kuis!';
+    nextBtn.style.display = 'inline-flex';
+}
+
+function finishQuiz() {
+    if (correctCount < MIN_PASS_CORRECT) {
+        EductiveAudio.sfx.wrong();
+        window.showEductiveNotice({
+            emoji: '🌱',
+            title: 'Poin Belum Diperoleh Kali Ini',
+            text: `Kamu menjawab ${correctCount} dari ${quizQuestions.length} soal dengan benar di Level ${currentDiffLabel}.`,
+            hint: `Untuk memperoleh poin Bintang, kamu perlu menjawab minimal ${MIN_PASS_CORRECT} soal dengan tepat. Kamu sudah berusaha dengan baik, yuk coba lagi!`,
+            buttonLabel: '🔄 Coba Lagi',
+            showRoomButton: true,
+            onClose: () => startQuizLevel(currentDiff, currentDiffLabel),
+        });
+        return;
+    }
+
+    const earned = quizScore;
+    const res = EductiveState.recordGameResult('quiz', earned, true);
+    window.showEductiveCelebration(
+        '🌟 Hasil Kuis Pintarmu!',
+        `Keren! Kamu berhasil melewati batas minimal di Level ${currentDiffLabel}.`,
+        res.stars,
+        res.newBadges,
+        () => {
+            document.getElementById('quizPlay').style.display = 'none';
+            document.getElementById('quizLobby').style.display = 'block';
+        },
+        [`✅ ${correctCount} / ${quizQuestions.length} Benar`, `⭐ +${earned} Bintang`]
+    );
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const avatar = EductiveState.getAvatar();
+    EductiveChibi.mount('quizLobbyChibi', avatar, { state: 'idle' });
+    quizPlayChibi = EductiveChibi.mount('quizPlayChibi', avatar, { state: 'idle' });
+
+    document.querySelectorAll('.start-quiz-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            EductiveAudio.sfx.pop();
+            startQuizLevel(btn.dataset.diff, btn.dataset.label || btn.dataset.diff);
+        });
+    });
+
+    document.getElementById('quitQuizBtn').addEventListener('click', () => {
+        EductiveAudio.stopSpeech();
+        document.getElementById('quizPlay').style.display = 'none';
+        document.getElementById('quizLobby').style.display = 'block';
+    });
+
+    document.getElementById('nextQuestionBtn').addEventListener('click', () => {
+        EductiveAudio.stopSpeech();
+        if (currentIdx + 1 < quizQuestions.length) {
+            currentIdx++;
+            renderQuestion();
+        } else {
+            finishQuiz();
+        }
+    });
+
+    document.getElementById('readQuestionBtn').addEventListener('click', () => {
+        const q = quizQuestions[currentIdx];
+        if (!q) return;
+        const speechText = `${q.question}. Pilihan A: ${q.options.A}. Pilihan B: ${q.options.B}. Pilihan C: ${q.options.C}. Pilihan D: ${q.options.D}.`;
+        EductiveAudio.speak(speechText);
+    });
+});
+</script>
+</body>
+</html>

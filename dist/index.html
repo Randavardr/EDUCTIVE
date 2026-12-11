@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="theme-color" id="metaThemeColor" content="#E8EFF6">
+    <title>EDUCTIVE — Media Edukasi &amp; Permainan Anak</title>
+    <script>
+        (function () {
+            try {
+                var savedTheme = sessionStorage.getItem('eductive_session_theme');
+                if (savedTheme === 'dark' || savedTheme === 'light') {
+                    document.documentElement.setAttribute('data-theme', savedTheme);
+                    var meta = document.getElementById('metaThemeColor');
+                    if (meta) meta.setAttribute('content', savedTheme === 'dark' ? '#0F172A' : '#E8EFF6');
+                }
+            } catch (e) {}
+        })();
+    </script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="/assets/css/eductive.css">
+</head>
+<body class="kids-body">
+
+<header class="kids-topbar">
+    <div class="kids-topbar-inner">
+        <a href="/" class="brand-pill">
+            <span class="brand-badge" aria-hidden="true">★</span>
+            <span>
+                EDUCTIVE
+                <small class="brand-sub">Edukasi &amp; Permainan Anak</small>
+            </span>
+        </a>
+
+        <nav class="topbar-status" aria-label="Navigasi Utama">
+            <a href="/karakter" class="stat-chip chip-avatar" title="Atur Karakter Chibi">
+                <canvas id="topbarChibiCanvas" width="48" height="56" class="pixelated topbar-chibi-canvas"></canvas>
+                <span>Karakter</span>
+            </a>
+
+            <span class="stat-chip" id="topbarPoints" aria-live="polite">
+                <span aria-hidden="true">⭐</span>
+                <span id="topbarPointsValue">0</span>
+                <span class="chip-unit">Bintang</span>
+            </span>
+
+            <button type="button" id="themeToggleBtn" class="btn-kid btn-white btn-sm" aria-label="Ganti Tema Terang atau Gelap">
+                🌙 Gelap
+            </button>
+
+            <button type="button" id="audioToggleBtn" class="btn-kid btn-white btn-sm" aria-label="Atur Suara">
+                🔊 Suara
+            </button>
+
+            
+                    </nav>
+    </div>
+</header>
+
+<main class="kids-container">
+    <!-- Simple, Calm Welcome Header -->
+<section class="hero-compact">
+    <div>
+        <span class="hero-badge">🌟 EDUCTIVE • Edukasi Anak</span>
+        <h1 class="hero-title">Belajar &amp; Bermain Interaktif untuk Anak</h1>
+        <p class="hero-desc">
+            Atur karakter chibimu, lihat daftar kegiatan edukatif di bawah, lalu jelajahi room permainan tanpa akun atau login.
+        </p>
+        <div class="hero-cta-row">
+            <a href="/karakter" class="btn-kid btn-sun">
+                🎨 Atur Karakter Chibi
+            </a>
+            <a href="/room" class="btn-kid btn-mint">
+                🎮 Masuk Room Permainan
+            </a>
+            <button type="button" id="greetVoiceBtn" class="btn-kid btn-white">
+                🔊 Sapaan
+            </button>
+        </div>
+    </div>
+
+    <div class="chibi-play-meadow">
+        <canvas id="heroChibiCanvas" width="96" height="112" class="pixelated hero-chibi-canvas"></canvas>
+        <div style="display:flex;gap:6px;margin-top:8px;">
+            <button type="button" class="btn-kid btn-white btn-sm" id="heroWalkBtn" aria-label="Animasi Jalan">🚶</button>
+            <button type="button" class="btn-kid btn-white btn-sm" id="heroJumpBtn" aria-label="Animasi Lompat">⭐</button>
+            <button type="button" class="btn-kid btn-white btn-sm" id="heroIdleBtn" aria-label="Animasi Diam">😊</button>
+        </div>
+    </div>
+</section>
+
+<!-- Clean & Simple Activity List -->
+<section class="kid-card" style="margin-top:16px;">
+    <div class="section-heading-row">
+        <div>
+            <h2 style="margin:0;font-size:1.35rem;">📋 Daftar Kegiatan Edukatif</h2>
+            <p class="muted-copy" style="margin:2px 0 0;font-size:0.9rem;">
+                Pilih kegiatan untuk mendengarkan penjelasan singkat atau langsung membuka permainannya.
+            </p>
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filter Daftar Kegiatan">
+            <button type="button" class="filter-pill active" data-filter="all">Semua (9)</button>
+            <button type="button" class="filter-pill" data-filter="playable">Ada Permainan</button>
+            <button type="button" class="filter-pill" data-filter="creative">Seni &amp; Cerita</button>
+        </div>
+    </div>
+
+    <div class="activity-list" id="activityList">
+                <article
+            class="activity-row"
+            data-playable="1"
+            data-creative="1"
+        >
+            <div class="activity-row-main">
+                <div class="tile-icon" aria-hidden="true">🖍️</div>
+                <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                        <span class="tile-tag">Seni &amp; Kreativitas</span>
+                        <span class="muted-copy" style="font-size:0.8rem;font-weight:800;">Pagi • 08.30 – 09.15 (Draf)</span>
+                    </div>
+                    <h3 style="margin:0 0 3px;font-size:1.05rem;line-height:1.3;">
+                        Mewarnai Ceria &amp; Ikon Pontianak                    </h3>
+                    <p class="muted-copy" style="margin:0;font-size:0.9rem;line-height:1.45;">
+                        Mengenal warna dan melatih imajinasi dengan mewarnai gambar kamar ceria, Perahu Kapuas, dan Tugu Khatulistiwa.                    </p>
+                </div>
+            </div>
+
+            <div class="activity-row-actions">
+                <button
+                    type="button"
+                    class="btn-kid btn-white btn-sm listen-act-btn"
+                    data-narration="Mewarnai Ceria dan Ikon Pontianak. Anak-anak dapat memilih warna favorit untuk mewarnai gambar kamar ceria, perahu Sungai Kapuas, dan Tugu Khatulistiwa."
+                >
+                    🔊 Dengarkan
+                </button>
+                                <a href="/games/coloring" class="btn-kid btn-sun btn-sm">
+                    Coba Mewarnai ➜
+                </a>
+                            </div>
+        </article>
+                <article
+            class="activity-row"
+            data-playable="0"
+            data-creative="1"
+        >
+            <div class="activity-row-main">
+                <div class="tile-icon" aria-hidden="true">🤸</div>
+                <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                        <span class="tile-tag">Gerak &amp; Kebugaran</span>
+                        <span class="muted-copy" style="font-size:0.8rem;font-weight:800;">Pagi • 09.15 – 09.45 (Draf)</span>
+                    </div>
+                    <h3 style="margin:0 0 3px;font-size:1.05rem;line-height:1.3;">
+                        Gerak &amp; Senam Pagi Anak                    </h3>
+                    <p class="muted-copy" style="margin:0;font-size:0.9rem;line-height:1.45;">
+                        Peregangan ringan dan gerak berirama untuk menyegarkan tubuh sebelum memulai aktivitas bermain sepanjang hari.                    </p>
+                </div>
+            </div>
+
+            <div class="activity-row-actions">
+                <button
+                    type="button"
+                    class="btn-kid btn-white btn-sm listen-act-btn"
+                    data-narration="Gerak dan Senam Pagi Anak. Kegiatan peregangan ringan yang menyenangkan agar tubuh tetap sehat dan bersemangat."
+                >
+                    🔊 Dengarkan
+                </button>
+                            </div>
+        </article>
+                <article
+            class="activity-row"
+            data-playable="1"
+            data-creative="0"
+        >
+            <div class="activity-row-main">
+                <div class="tile-icon" aria-hidden="true">🧭</div>
+                <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                        <span class="tile-tag">Wawasan Daerah</span>
+                        <span class="muted-copy" style="font-size:0.8rem;font-weight:800;">Pagi • 10.00 – 10.45 (Draf)</span>
+                    </div>
+                    <h3 style="margin:0 0 3px;font-size:1.05rem;line-height:1.3;">
+                        Cerita Mini Pontianak &amp; Kapuas                    </h3>
+                    <p class="muted-copy" style="margin:0;font-size:0.9rem;line-height:1.45;">
+                        Mengenal keunikan Kota Pontianak sebagai Kota Khatulistiwa serta kisah Sungai Kapuas dengan cara yang mudah dipahami anak.                    </p>
+                </div>
+            </div>
+
+            <div class="activity-row-actions">
+                <button
+                    type="button"
+                    class="btn-kid btn-white btn-sm listen-act-btn"
+                    data-narration="Cerita Mini Pontianak dan Kapuas. Yuk mengenal keunikan Tugu Khatulistiwa nol derajat dan Sungai Kapuas di Kota Pontianak."
+                >
+                    🔊 Dengarkan
+                </button>
+                                <a href="/games/quiz" class="btn-kid btn-sun btn-sm">
+                    Ikut Kuis ➜
+                </a>
+                            </div>
+        </article>
+                <article
+            class="activity-row"
+            data-playable="1"
+            data-creative="0"
+        >
+            <div class="activity-row-main">
+                <div class="tile-icon" aria-hidden="true">♻️</div>
+                <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                        <span class="tile-tag">Peduli Lingkungan</span>
+                        <span class="muted-copy" style="font-size:0.8rem;font-weight:800;">Siang • 11.00 – 11.45 (Draf)</span>
+                    </div>
+                    <h3 style="margin:0 0 3px;font-size:1.05rem;line-height:1.3;">
+                        Aksi Pilah Sampah Ceria                    </h3>
+                    <p class="muted-copy" style="margin:0;font-size:0.9rem;line-height:1.45;">
+                        Belajar membedakan sampah organik, anorganik, kertas, dan B3 agar lingkungan kamar, taman, dan area bermain tetap bersih.                    </p>
+                </div>
+            </div>
+
+            <div class="activity-row-actions">
+                <button
+                    type="button"
+                    class="btn-kid btn-white btn-sm listen-act-btn"
+                    data-narration="Aksi Pilah Sampah Ceria. Anak belajar membedakan sampah organik, anorganik, kertas, dan sampah berbahaya supaya lingkungan tetap bersih."
+                >
+                    🔊 Dengarkan
+                </button>
+                                <a href="/games/waste" class="btn-kid btn-sun btn-sm">
+                    Main Pilah Sampah ➜
+                </a>
+                            </div>
+        </article>
+                <article
+            class="activity-row"
+            data-playable="1"
+            data-creative="1"
+        >
+            <div class="activity-row-main">
+                <div class="tile-icon" aria-hidden="true">🧩</div>
+                <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                        <span class="tile-tag">Logika Visual</span>
+                        <span class="muted-copy" style="font-size:0.8rem;font-weight:800;">Siang • 13.30 – 14.15 (Draf)</span>
+                    </div>
+                    <h3 style="margin:0 0 3px;font-size:1.05rem;line-height:1.3;">
+                        Tantangan Susun Puzzle                    </h3>
+                    <p class="muted-copy" style="margin:0;font-size:0.9rem;line-height:1.45;">
+                        Menyusun potongan gambar bertema EDUCTIVE dan ikon Kota Pontianak untuk melatih ketelitian dan konsentrasi.                    </p>
+                </div>
+            </div>
+
+            <div class="activity-row-actions">
+                <button
+                    type="button"
+                    class="btn-kid btn-white btn-sm listen-act-btn"
+                    data-narration="Tantangan Susun Puzzle. Latih ketelitianmu dengan menyusun potongan gambar hingga menjadi gambar yang utuh."
+                >
+                    🔊 Dengarkan
+                </button>
+                                <a href="/games/puzzle" class="btn-kid btn-sun btn-sm">
+                    Main Puzzle ➜
+                </a>
+                            </div>
+        </article>
+                <article
+            class="activity-row"
+            data-playable="1"
+            data-creative="0"
+        >
+            <div class="activity-row-main">
+                <div class="tile-icon" aria-hidden="true">🤝</div>
+                <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                        <span class="tile-tag">Karakter &amp; Etika</span>
+                        <span class="muted-copy" style="font-size:0.8rem;font-weight:800;">Sore • 14.30 – 15.15 (Draf)</span>
+                    </div>
+                    <h3 style="margin:0 0 3px;font-size:1.05rem;line-height:1.3;">
+                        Belajar Etika &amp; Sopan Santun                    </h3>
+                    <p class="muted-copy" style="margin:0;font-size:0.9rem;line-height:1.45;">
+                        Mengenal kebiasaan baik saat berada di ruang bersama, seperti berjalan tenang di lorong, mengantre, dan merapikan mainan.                    </p>
+                </div>
+            </div>
+
+            <div class="activity-row-actions">
+                <button
+                    type="button"
+                    class="btn-kid btn-white btn-sm listen-act-btn"
+                    data-narration="Belajar Etika dan Sopan Santun. Biasakan berbicara ramah, berjalan tenang di lorong, dan merapikan mainan setelah bermain."
+                >
+                    🔊 Dengarkan
+                </button>
+                                <a href="/games/quiz" class="btn-kid btn-sun btn-sm">
+                    Uji di Kuis ➜
+                </a>
+                            </div>
+        </article>
+                <article
+            class="activity-row"
+            data-playable="0"
+            data-creative="1"
+        >
+            <div class="activity-row-main">
+                <div class="tile-icon" aria-hidden="true">⛵</div>
+                <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                        <span class="tile-tag">Kerajinan Tangan</span>
+                        <span class="muted-copy" style="font-size:0.8rem;font-weight:800;">Sore • 15.30 – 16.15 (Draf)</span>
+                    </div>
+                    <h3 style="margin:0 0 3px;font-size:1.05rem;line-height:1.3;">
+                        Kreasi Origami &amp; Kertas                    </h3>
+                    <p class="muted-copy" style="margin:0;font-size:0.9rem;line-height:1.45;">
+                        Melipat kertas menjadi bentuk perahu, bintang, atau topi kecil untuk melatih kesabaran dan keterampilan motorik halus.                    </p>
+                </div>
+            </div>
+
+            <div class="activity-row-actions">
+                <button
+                    type="button"
+                    class="btn-kid btn-white btn-sm listen-act-btn"
+                    data-narration="Kreasi Origami dan Kertas. Anak dapat berlatih melipat kertas menjadi perahu atau bintang untuk melatih ketelitian tangan."
+                >
+                    🔊 Dengarkan
+                </button>
+                            </div>
+        </article>
+                <article
+            class="activity-row"
+            data-playable="1"
+            data-creative="0"
+        >
+            <div class="activity-row-main">
+                <div class="tile-icon" aria-hidden="true">❓</div>
+                <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                        <span class="tile-tag">Edukasi Interaktif</span>
+                        <span class="muted-copy" style="font-size:0.8rem;font-weight:800;">Sore • 16.30 – 17.15 (Draf)</span>
+                    </div>
+                    <h3 style="margin:0 0 3px;font-size:1.05rem;line-height:1.3;">
+                        Kuis Pintar Tiga Tingkat                    </h3>
+                    <p class="muted-copy" style="margin:0;font-size:0.9rem;line-height:1.45;">
+                        Permainan tanya jawab seru dengan level Mudah, Sedang, dan Sulit seputar kebersihan, etika, dan Kota Pontianak.                    </p>
+                </div>
+            </div>
+
+            <div class="activity-row-actions">
+                <button
+                    type="button"
+                    class="btn-kid btn-white btn-sm listen-act-btn"
+                    data-narration="Kuis Pintar Tiga Tingkat. Pilih level Mudah, Sedang, atau Sulit dan jawab pertanyaan singkat dengan gembira."
+                >
+                    🔊 Dengarkan
+                </button>
+                                <a href="/games/quiz" class="btn-kid btn-sun btn-sm">
+                    Mulai Kuis ➜
+                </a>
+                            </div>
+        </article>
+                <article
+            class="activity-row"
+            data-playable="0"
+            data-creative="1"
+        >
+            <div class="activity-row-main">
+                <div class="tile-icon" aria-hidden="true">📖</div>
+                <div>
+                    <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:4px;">
+                        <span class="tile-tag">Literasi Anak</span>
+                        <span class="muted-copy" style="font-size:0.8rem;font-weight:800;">Malam • 19.00 – 19.45 (Draf)</span>
+                    </div>
+                    <h3 style="margin:0 0 3px;font-size:1.05rem;line-height:1.3;">
+                        Pojok Cerita &amp; Persahabatan                    </h3>
+                    <p class="muted-copy" style="margin:0;font-size:0.9rem;line-height:1.45;">
+                        Membaca atau mendengarkan cerita pendek bernuansa ramah anak tentang berbagi, menjaga alam, dan menghargai sesama.                    </p>
+                </div>
+            </div>
+
+            <div class="activity-row-actions">
+                <button
+                    type="button"
+                    class="btn-kid btn-white btn-sm listen-act-btn"
+                    data-narration="Pojok Cerita dan Persahabatan. Waktu tenang mendengarkan kisah seru tentang berbagi dan menjaga kebersihan bersama teman."
+                >
+                    🔊 Dengarkan
+                </button>
+                            </div>
+        </article>
+            </div>
+
+    <div class="draft-banner" role="note">
+        <span aria-hidden="true">ℹ️</span>
+        <span>
+            <strong>Catatan Konten:</strong> Daftar kegiatan dan perkiraan waktu di atas merupakan draf edukatif umum sementara berdasarkan observasi awal (bukan jadwal resmi hotel tertentu).
+        </span>
+    </div>
+</section>
+
+<!-- Compact Session Badges & Reset -->
+<section class="kid-card" style="margin-top:16px;">
+    <div class="section-heading-row" style="margin-bottom:4px;">
+        <div>
+            <h2 style="margin:0;font-size:1.2rem;color:var(--accent-sky);">🏅 Lencana Sesi Ini</h2>
+            <p class="muted-copy" style="margin:2px 0 0;font-size:0.88rem;">
+                Karakter, bintang, dan lencana tersimpan sementara selama sesi ini (otomatis direset saat browser ditutup, tanpa peringkat atau perbandingan antar anak).
+            </p>
+        </div>
+        <button type="button" id="resetSessionBtn" class="btn-kid btn-white btn-sm">🔄 Reset Sesi</button>
+    </div>
+    <div id="dashboardBadges" class="badge-inline-strip"></div>
+</section>
+</main>
+
+<footer class="kids-footer">
+    <div class="kids-footer-inner">
+        <span><strong>EDUCTIVE</strong> • Media Edukasi Anak • Berjalan lokal selama sesi tanpa database</span>
+        <div class="kids-footer-links">
+            <a href="/">Beranda</a>
+            <a href="/karakter">Karakter</a>
+            <a href="/room">Room Permainan</a>
+        </div>
+    </div>
+</footer>
+
+<!-- Post-Game Result Modal (non-judgmental, no "Selesai" wording) -->
+<div class="celebrate-overlay" id="celebrateOverlay" role="dialog" aria-modal="true" aria-labelledby="celebrateTitle">
+    <div class="celebrate-box">
+        <canvas id="celebrateChibi" width="96" height="112" class="pixelated modal-chibi-canvas"></canvas>
+        <h2 id="celebrateTitle" class="modal-title-primary">Hebat Sekali!</h2>
+        <p id="celebrateText" class="modal-body-text"></p>
+        <div id="celebrateStats" class="modal-badges-wrap"></div>
+        <div id="celebrateBadges" class="modal-badges-wrap"></div>
+        <div class="modal-actions-row">
+            <button type="button" class="btn-kid btn-mint" id="celebrateReplayBtn">✨ Main Lagi</button>
+            <a href="/room" class="btn-kid btn-sun">🎮 Kembali ke Room</a>
+        </div>
+    </div>
+</div>
+
+<!-- Friendly Guidance / Try-Again Modal -->
+<div class="celebrate-overlay" id="noticeOverlay" role="dialog" aria-modal="true" aria-labelledby="noticeTitle">
+    <div class="celebrate-box notice-box">
+        <div id="noticeEmoji" class="notice-emoji" aria-hidden="true">💡</div>
+        <h2 id="noticeTitle" class="modal-title-warm">Yuk Coba Lagi!</h2>
+        <p id="noticeText" class="modal-body-text"></p>
+        <div id="noticeHint" class="notice-hint-box" style="display:none;"></div>
+        <div class="modal-actions-row">
+            <button type="button" class="btn-kid btn-sun" id="noticePrimaryBtn">👍 Oke, Coba Lagi</button>
+            <a href="/room" class="btn-kid btn-white" id="noticeRoomLink" style="display:none;">🎮 Kembali ke Room</a>
+        </div>
+    </div>
+</div>
+
+<script src="/assets/js/eductive-state.js"></script>
+<script src="/assets/js/eductive-audio.js"></script>
+<script src="/assets/js/chibi-pixel.js"></script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const state = EductiveState.get();
+    const ptEl = document.getElementById('topbarPointsValue');
+    if (ptEl) ptEl.textContent = String(state.stars || 0);
+
+    // Light / Dark Theme Toggle
+    const themeBtn = document.getElementById('themeToggleBtn');
+    const metaTheme = document.getElementById('metaThemeColor');
+    const applyTheme = (mode) => {
+        const theme = EductiveState.setTheme(mode);
+        document.documentElement.setAttribute('data-theme', theme);
+        if (metaTheme) metaTheme.setAttribute('content', theme === 'dark' ? '#0F172A' : '#E8EFF6');
+        if (themeBtn) {
+            themeBtn.textContent = theme === 'dark' ? '☀️ Terang' : '🌙 Gelap';
+            themeBtn.setAttribute('aria-pressed', theme === 'dark' ? 'true' : 'false');
+        }
+    };
+    applyTheme(EductiveState.getTheme());
+    if (themeBtn) {
+        themeBtn.addEventListener('click', () => {
+            const next = EductiveState.getTheme() === 'dark' ? 'light' : 'dark';
+            applyTheme(next);
+            EductiveAudio.sfx.pop();
+        });
+    }
+
+    const toggleBtn = document.getElementById('audioToggleBtn');
+    if (toggleBtn) {
+        const refreshAudioBtn = () => {
+            const muted = EductiveAudio.isMuted();
+            toggleBtn.textContent = muted ? '🔇 Senyap' : '🔊 Suara';
+            toggleBtn.setAttribute('aria-pressed', muted ? 'true' : 'false');
+        };
+        refreshAudioBtn();
+        toggleBtn.addEventListener('click', () => {
+            EductiveAudio.setMuted(!EductiveAudio.isMuted());
+            refreshAudioBtn();
+            if (!EductiveAudio.isMuted()) EductiveAudio.sfx.pop();
+        });
+    }
+
+    const topCanvas = document.getElementById('topbarChibiCanvas');
+    if (topCanvas && window.EductiveChibi) {
+        window.topbarChibi = EductiveChibi.mount(topCanvas, state.avatar, { state: 'idle' });
+    }
+
+    const celebrateOverlay = document.getElementById('celebrateOverlay');
+    const replayBtn = document.getElementById('celebrateReplayBtn');
+    if (replayBtn) {
+        replayBtn.addEventListener('click', () => {
+            celebrateOverlay.classList.remove('show');
+        });
+    }
+
+    const noticeOverlay = document.getElementById('noticeOverlay');
+    const noticeBtn = document.getElementById('noticePrimaryBtn');
+    if (noticeBtn) {
+        noticeBtn.addEventListener('click', () => {
+            noticeOverlay.classList.remove('show');
+        });
+    }
+
+    if (noticeOverlay) {
+        noticeOverlay.addEventListener('click', (e) => {
+            if (e.target === noticeOverlay) {
+                noticeOverlay.classList.remove('show');
+                if (typeof window._activeNoticeClose === 'function') {
+                    window._activeNoticeClose();
+                    window._activeNoticeClose = null;
+                }
+            }
+        });
+    }
+
+    window.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && noticeOverlay && noticeOverlay.classList.contains('show')) {
+            noticeOverlay.classList.remove('show');
+            if (typeof window._activeNoticeClose === 'function') {
+                window._activeNoticeClose();
+                window._activeNoticeClose = null;
+            }
+        }
+    });
+});
+
+window.refreshTopbarState = function () {
+    const state = EductiveState.get();
+    const ptEl = document.getElementById('topbarPointsValue');
+    if (ptEl) ptEl.textContent = String(state.stars || 0);
+    if (window.topbarChibi) {
+        window.topbarChibi.setConfig(state.avatar);
+    }
+};
+
+window.showEductiveCelebration = function (title, text, totalStars, newBadges, onReplay, statsList) {
+    window.refreshTopbarState();
+    if (typeof totalStars === 'number') {
+        const ptEl = document.getElementById('topbarPointsValue');
+        if (ptEl) ptEl.textContent = String(totalStars);
+    }
+
+    const overlay = document.getElementById('celebrateOverlay');
+    document.getElementById('celebrateTitle').textContent = title || 'Hebat Sekali!';
+    document.getElementById('celebrateText').textContent = text || '';
+
+    const statsWrap = document.getElementById('celebrateStats');
+    statsWrap.innerHTML = '';
+    if (Array.isArray(statsList)) {
+        statsList.forEach((txt) => {
+            const pill = document.createElement('span');
+            pill.className = 'stat-chip';
+            pill.textContent = txt;
+            statsWrap.appendChild(pill);
+        });
+    }
+
+    const badgesWrap = document.getElementById('celebrateBadges');
+    badgesWrap.innerHTML = '';
+    if (Array.isArray(newBadges) && newBadges.length > 0) {
+        newBadges.forEach((b) => {
+            const pill = document.createElement('span');
+            pill.className = 'stat-chip mint';
+            pill.textContent = `${b.icon || '🏅'} Lencana Baru: ${b.name}`;
+            badgesWrap.appendChild(pill);
+        });
+    }
+
+    const cCanvas = document.getElementById('celebrateChibi');
+    if (cCanvas) {
+        EductiveChibi.mount(cCanvas, EductiveState.getAvatar(), { state: 'jump' });
+    }
+
+    const replayBtn = document.getElementById('celebrateReplayBtn');
+    replayBtn.onclick = () => {
+        overlay.classList.remove('show');
+        if (typeof onReplay === 'function') onReplay();
+    };
+
+    EductiveAudio.sfx.win();
+    overlay.classList.add('show');
+};
+
+window.showEductiveNotice = function (options) {
+    const opts = options || {};
+    const overlay = document.getElementById('noticeOverlay');
+    document.getElementById('noticeEmoji').textContent = opts.emoji || '💡';
+    document.getElementById('noticeTitle').textContent = opts.title || 'Yuk Coba Lagi!';
+    document.getElementById('noticeText').textContent = opts.text || '';
+
+    const hintEl = document.getElementById('noticeHint');
+    if (opts.hint) {
+        hintEl.textContent = opts.hint;
+        hintEl.style.display = 'block';
+    } else {
+        hintEl.style.display = 'none';
+    }
+
+    const roomLink = document.getElementById('noticeRoomLink');
+    roomLink.style.display = opts.showRoomButton ? 'inline-flex' : 'none';
+
+    const primaryBtn = document.getElementById('noticePrimaryBtn');
+    primaryBtn.textContent = opts.buttonLabel || '👍 Oke, Coba Lagi';
+
+    window._activeNoticeClose = typeof opts.onClose === 'function' ? opts.onClose : null;
+    primaryBtn.onclick = () => {
+        overlay.classList.remove('show');
+        if (typeof opts.onClose === 'function') {
+            opts.onClose();
+        }
+        window._activeNoticeClose = null;
+    };
+
+    overlay.classList.add('show');
+    primaryBtn.focus();
+};
+</script>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+    const state = EductiveState.get();
+    const heroChibi = EductiveChibi.mount('heroChibiCanvas', state.avatar, {
+        state: 'idle',
+        roam: true,
+    });
+
+    function renderBadges() {
+        const current = EductiveState.get();
+        const badgesWrap = document.getElementById('dashboardBadges');
+        badgesWrap.innerHTML = '';
+        const catalog = EductiveState.getBadgeCatalog();
+
+        Object.values(catalog).forEach((badge) => {
+            const unlocked = current.badges.includes(badge.id);
+            const pill = document.createElement('span');
+            pill.className = 'stat-chip' + (unlocked ? ' mint' : '');
+            if (!unlocked) {
+                pill.style.background = 'var(--surface-elevated)';
+                pill.style.borderColor = 'var(--border-soft)';
+                pill.style.color = 'var(--text-soft)';
+            }
+            pill.title = badge.desc;
+            pill.textContent = `${unlocked ? badge.icon : '🔒'} ${badge.name}`;
+            badgesWrap.appendChild(pill);
+        });
+    }
+
+    renderBadges();
+
+    document.getElementById('resetSessionBtn').addEventListener('click', () => {
+        const fresh = EductiveState.resetSession();
+        window.refreshTopbarState();
+        heroChibi.setConfig(fresh.avatar);
+        renderBadges();
+        EductiveAudio.sfx.pop();
+        window.showEductiveNotice({
+            emoji: '✨',
+            title: 'Sesi Baru Dimulai!',
+            text: 'Karakter chibi, bintang, dan lencana telah dikembalikan ke pengaturan awal untuk sesi baru.',
+            buttonLabel: '👍 Siap Bermain!',
+        });
+    });
+
+    document.getElementById('heroWalkBtn').addEventListener('click', () => heroChibi.setState('walk'));
+    document.getElementById('heroJumpBtn').addEventListener('click', () => heroChibi.celebrate());
+    document.getElementById('heroIdleBtn').addEventListener('click', () => heroChibi.setState('idle'));
+
+    document.getElementById('greetVoiceBtn').addEventListener('click', () => {
+        EductiveAudio.sfx.pop();
+        heroChibi.celebrate(2200);
+        EductiveAudio.speak('Halo teman! Selamat datang di EDUCTIVE. Ayo atur karakter chibimu dan lihat daftar kegiatan seru hari ini!');
+    });
+
+    document.querySelectorAll('.listen-act-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+            EductiveAudio.sfx.pop();
+            EductiveAudio.speak(btn.dataset.narration || '');
+        });
+    });
+
+    const filterBtns = document.querySelectorAll('.filter-pill');
+    const actRows = document.querySelectorAll('#activityList .activity-row');
+    filterBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+            EductiveAudio.sfx.pop();
+            filterBtns.forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            const filter = btn.dataset.filter;
+            actRows.forEach((row) => {
+                let show = true;
+                if (filter === 'playable') show = row.dataset.playable === '1';
+                if (filter === 'creative') show = row.dataset.creative === '1';
+                row.style.display = show ? '' : 'none';
+            });
+        });
+    });
+});
+</script>
+</body>
+</html>
