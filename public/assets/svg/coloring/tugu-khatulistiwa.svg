@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420">
+  <!-- Langit & Awan -->
+  <rect class="colorable" x="0" y="0" width="600" height="310" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <circle class="colorable" cx="505" cy="72" r="42" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <path class="colorable" d="M80 95 Q95 65 130 70 Q150 50 180 72 Q210 75 205 102 Q195 118 145 115 Q90 118 80 95 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <path class="colorable" d="M360 110 Q375 85 405 90 Q422 72 448 92 Q472 95 468 116 Q456 130 412 128 Q370 130 360 110 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Halaman Rumput & Jalan -->
+  <rect class="colorable" x="0" y="310" width="600" height="110" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <polygon class="colorable" points="235,310 365,310 430,420 170,420" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Semak Kiri & Kanan -->
+  <path class="colorable" d="M35 310 Q45 265 85 270 Q110 245 140 272 Q170 275 165 310 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <path class="colorable" d="M445 310 Q455 268 492 272 Q518 245 548 272 Q575 278 570 310 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Alas & Tangga Tugu Khatulistiwa -->
+  <rect class="colorable" x="190" y="282" width="220" height="28" rx="6" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <rect class="colorable" x="220" y="252" width="160" height="30" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- 4 Pilar Tugu -->
+  <rect class="colorable" x="242" y="135" width="22" height="117" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <rect class="colorable" x="278" y="125" width="18" height="127" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <rect class="colorable" x="304" y="125" width="18" height="127" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <rect class="colorable" x="336" y="135" width="22" height="117" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Lingkaran & Panah Khatulistiwa -->
+  <circle class="colorable" cx="300" cy="108" r="38" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <rect class="colorable" x="248" y="102" width="104" height="12" rx="4" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <polygon class="colorable" points="352,96 376,108 352,120" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <polygon class="colorable" points="292,70 300,42 308,70" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+</svg>

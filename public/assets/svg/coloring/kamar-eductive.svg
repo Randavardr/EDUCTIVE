@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420">
+  <!-- Dinding & Lantai Kamar EDUCTIVE -->
+  <rect class="colorable" x="0" y="0" width="600" height="310" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <rect class="colorable" x="0" y="310" width="600" height="110" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Jendela Pemandangan Sungai -->
+  <rect class="colorable" x="370" y="45" width="175" height="135" rx="14" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <rect class="colorable" x="384" y="59" width="147" height="107" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <circle class="colorable" cx="496" cy="90" r="18" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <path class="colorable" d="M384 138 Q420 124 456 138 T531 138 L531 166 L384 166 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Bingkai Lukisan Hotel -->
+  <rect class="colorable" x="85" y="55" width="135" height="95" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <polygon class="colorable" points="152,72 162,92 184,95 168,110 172,132 152,121 132,132 136,110 120,95 142,92" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Tempat Tidur Anak -->
+  <rect class="colorable" x="55" y="190" width="26" height="135" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <rect class="colorable" x="81" y="218" width="250" height="34" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <rect class="colorable" x="92" y="196" width="70" height="24" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <rect class="colorable" x="81" y="246" width="250" height="68" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <rect class="colorable" x="180" y="246" width="151" height="68" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Meja Nakas & Lampu -->
+  <rect class="colorable" x="360" y="232" width="90" height="82" rx="10" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <rect class="colorable" x="398" y="198" width="14" height="34" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <polygon class="colorable" points="376,198 434,198 422,162 388,162" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Karpet Bintang -->
+  <ellipse class="colorable" cx="465" cy="365" rx="105" ry="34" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+</svg>

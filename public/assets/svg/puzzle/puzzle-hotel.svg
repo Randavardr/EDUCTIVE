@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <rect width="600" height="440" fill="#BAE6FD"/>
+  <circle cx="110" cy="95" r="46" fill="#FACC15"/>
+  <rect y="440" width="600" height="160" fill="#86EFAC"/>
+
+  <!-- Building EDUCTIVE -->
+  <rect x="115" y="140" width="370" height="300" rx="16" fill="#FFFBEB" stroke="#1E293B" stroke-width="6"/>
+  <rect x="135" y="88" width="330" height="62" rx="16" fill="#0EA5E9" stroke="#1E293B" stroke-width="6"/>
+  <text x="300" y="128" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="30" font-weight="800" fill="#FFFFFF">EDUCTIVE</text>
+
+  <!-- Colorful Windows -->
+  <rect x="155" y="175" width="70" height="65" rx="10" fill="#7DD3FC" stroke="#1E293B" stroke-width="5"/>
+  <rect x="265" y="175" width="70" height="65" rx="10" fill="#FDE047" stroke="#1E293B" stroke-width="5"/>
+  <rect x="375" y="175" width="70" height="65" rx="10" fill="#FCA5A5" stroke="#1E293B" stroke-width="5"/>
+
+  <rect x="155" y="265" width="70" height="65" rx="10" fill="#A7F3D0" stroke="#1E293B" stroke-width="5"/>
+  <rect x="375" y="265" width="70" height="65" rx="10" fill="#C4B5FD" stroke="#1E293B" stroke-width="5"/>
+
+  <!-- Main Lobby Door & Canopy -->
+  <polygon points="225,330 375,330 395,365 205,365" fill="#FF6B6B" stroke="#1E293B" stroke-width="5"/>
+  <rect x="245" y="365" width="110" height="75" fill="#38BDF8" stroke="#1E293B" stroke-width="5"/>
+  <line x1="300" y1="365" x2="300" y2="440" stroke="#1E293B" stroke-width="4"/>
+
+  <!-- Balloons -->
+  <circle cx="80" cy="240" r="28" fill="#EC4899" stroke="#1E293B" stroke-width="4"/>
+  <line x1="80" y1="268" x2="80" y2="380" stroke="#1E293B" stroke-width="3"/>
+  <circle cx="525" cy="225" r="28" fill="#FACC15" stroke="#1E293B" stroke-width="4"/>
+  <line x1="525" y1="253" x2="525" y2="380" stroke="#1E293B" stroke-width="3"/>
+
+  <rect x="150" y="510" width="300" height="52" rx="20" fill="#FACC15" stroke="#1E293B" stroke-width="4"/>
+  <text x="300" y="544" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="22" font-weight="800" fill="#422006">KIDS CLUB PONTIANAK</text>
+</svg>

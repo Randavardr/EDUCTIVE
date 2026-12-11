@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="600" viewBox="0 0 600 600">
+  <defs>
+    <linearGradient id="skyGrad" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#38BDF8"/>
+      <stop offset="100%" stop-color="#BAE6FD"/>
+    </linearGradient>
+  </defs>
+  <rect width="600" height="430" fill="url(#skyGrad)"/>
+  <circle cx="495" cy="95" r="54" fill="#FACC15" stroke="#F59E0B" stroke-width="6"/>
+  <path d="M70 120 Q95 75 145 85 Q175 55 215 88 Q255 92 248 128 Q230 148 155 144 Q82 148 70 120 Z" fill="#FFFFFF"/>
+  <path d="M320 140 Q340 105 375 112 Q400 88 430 115 Q460 118 455 146 Q442 162 385 158 Q332 162 320 140 Z" fill="#FFFFFF"/>
+
+  <rect y="430" width="600" height="170" fill="#4ADE80"/>
+  <polygon points="210,430 390,430 480,600 120,600" fill="#FDE68A"/>
+
+  <!-- Bushes -->
+  <circle cx="85" cy="425" r="46" fill="#16A34A"/>
+  <circle cx="130" cy="435" r="36" fill="#22C55E"/>
+  <circle cx="515" cy="425" r="46" fill="#16A34A"/>
+  <circle cx="470" cy="435" r="36" fill="#22C55E"/>
+
+  <!-- Monument Base -->
+  <rect x="165" y="390" width="270" height="42" rx="8" fill="#F8FAFC" stroke="#334155" stroke-width="5"/>
+  <rect x="200" y="352" width="200" height="40" rx="6" fill="#E2E8F0" stroke="#334155" stroke-width="5"/>
+
+  <!-- 4 Pillars -->
+  <rect x="225" y="190" width="26" height="162" fill="#FFFFFF" stroke="#334155" stroke-width="5"/>
+  <rect x="270" y="175" width="22" height="177" fill="#F1F5F9" stroke="#334155" stroke-width="5"/>
+  <rect x="308" y="175" width="22" height="177" fill="#F1F5F9" stroke="#334155" stroke-width="5"/>
+  <rect x="349" y="190" width="26" height="162" fill="#FFFFFF" stroke="#334155" stroke-width="5"/>
+
+  <!-- Equator Ring & Arrow -->
+  <circle cx="300" cy="152" r="52" fill="#FACC15" stroke="#1E293B" stroke-width="6"/>
+  <circle cx="300" cy="152" r="34" fill="#FFFFFF" stroke="#1E293B" stroke-width="4"/>
+  <rect x="230" y="144" width="140" height="16" rx="6" fill="#EF4444" stroke="#1E293B" stroke-width="4"/>
+  <polygon points="370,132 406,152 370,172" fill="#EF4444" stroke="#1E293B" stroke-width="4"/>
+  <polygon points="288,100 300,56 312,100" fill="#EF4444" stroke="#1E293B" stroke-width="4"/>
+
+  <rect x="145" y="520" width="310" height="48" rx="18" fill="#0284C7"/>
+  <text x="300" y="551" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="22" font-weight="800" fill="#FFFFFF">PONTIANAK 0° KHATULISTIWA</text>
+</svg>

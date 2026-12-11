@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="420" viewBox="0 0 600 420">
+  <!-- Langit -->
+  <rect class="colorable" x="0" y="0" width="600" height="250" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <circle class="colorable" cx="105" cy="78" r="40" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <path class="colorable" d="M360 82 Q380 54 415 62 Q438 40 468 64 Q498 68 492 94 Q478 108 425 106 Q372 108 360 82 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Sungai Kapuas -->
+  <rect class="colorable" x="0" y="250" width="600" height="170" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Badan Perahu Wisata -->
+  <polygon class="colorable" points="115,255 485,255 435,320 165,320" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <rect class="colorable" x="175" y="218" width="230" height="37" rx="8" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <polygon class="colorable" points="160,218 420,218 395,188 185,188" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Jendela Perahu -->
+  <circle class="colorable" cx="220" cy="236" r="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <circle class="colorable" cx="265" cy="236" r="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <circle class="colorable" cx="310" cy="236" r="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <circle class="colorable" cx="355" cy="236" r="11" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Bendera EDUCTIVE -->
+  <rect class="colorable" x="288" y="128" width="8" height="60" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+  <polygon class="colorable" points="296,130 370,148 296,168" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+
+  <!-- Ombak Sungai -->
+  <path class="colorable" d="M70 355 Q115 338 160 355 T250 355 T340 355 T430 355 T520 355 L520 375 L70 375 Z" fill="#FFFFFF" stroke="#1E293B" stroke-width="3"/>
+</svg>
