@@ -499,11 +499,12 @@ document.addEventListener('DOMContentLoaded', () => {
         }
     });
 
-    document.getElementById('readQuestionBtn').addEventListener('click', () => {
+    const readQuestionBtn = document.getElementById('readQuestionBtn');
+    readQuestionBtn.addEventListener('click', () => {
         const q = quizQuestions[currentIdx];
         if (!q) return;
         const speechText = `${q.question}. Pilihan A: ${q.options.A}. Pilihan B: ${q.options.B}. Pilihan C: ${q.options.C}. Pilihan D: ${q.options.D}.`;
-        EductiveAudio.speak(speechText);
+        EductiveAudio.toggleSpeech(readQuestionBtn, speechText);
     });
 });
 </script>

@@ -1,12 +1,25 @@
 /**
  * EDUCTIVE Audio & Narration Helper
- * Synthesizes gentle kid-friendly Web Audio SFX and Indonesian Web Speech narration.
+ * Synthesizes gentle kid-friendly Web Audio SFX and Indonesian Web Speech narration
+ * with per-button play/pause/resume and stop controls.
  */
 (function (global) {
     'use strict';
 
     const STORAGE_MUTE = 'eductive_audio_muted';
     let audioCtx = null;
+
+    // Active speech state shared across all narration buttons on the page
+    let speechSessionId = 0;
+    let speechState = 'idle'; // 'idle' | 'playing' | 'paused'
+    let activeButton = null;
+    let activeStopButton = null;
+    let activeText = '';
+    let lastCharIndex = 0;
+    let baseCharOffset = 0;
+    let usedCancelPause = false;
+    let activeCallbacks = {};
+    let pauseFallbackTimer = null;
 
     function getCtx() {
         if (!audioCtx && (global.AudioContext || global.webkitAudioContext)) {
@@ -33,8 +46,8 @@
         } catch (err) {
             // Ignore restricted storage
         }
-        if (muted && 'speechSynthesis' in global) {
-            global.speechSynthesis.cancel();
+        if (muted) {
+            stopSpeech();
         }
     }
 
@@ -83,13 +96,103 @@
         }
     };
 
-    function speak(text, onStart, onEnd) {
-        if (isMuted() || !('speechSynthesis' in global) || !text) {
-            if (onEnd) onEnd();
-            return;
+    function clearPauseFallbackTimer() {
+        if (pauseFallbackTimer) {
+            clearTimeout(pauseFallbackTimer);
+            pauseFallbackTimer = null;
         }
-        global.speechSynthesis.cancel();
-        const utter = new SpeechSynthesisUtterance(text);
+    }
+
+    function removeStopButton() {
+        if (activeStopButton && activeStopButton.parentNode) {
+            activeStopButton.parentNode.removeChild(activeStopButton);
+        }
+        activeStopButton = null;
+    }
+
+    function ensureStopButton(btn) {
+        removeStopButton();
+        if (!btn || !btn.parentNode) return;
+
+        const stopBtn = document.createElement('button');
+        stopBtn.type = 'button';
+        stopBtn.className = 'btn-kid btn-white btn-speech-stop' + (btn.classList.contains('btn-sm') ? ' btn-sm' : '');
+        stopBtn.textContent = '⏹️';
+        stopBtn.setAttribute('aria-label', 'Hentikan suara');
+        stopBtn.title = 'Hentikan suara';
+        stopBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            sfx.pop();
+            stopSpeech();
+        });
+
+        btn.insertAdjacentElement('afterend', stopBtn);
+        activeStopButton = stopBtn;
+    }
+
+    function syncActiveButtonUI() {
+        if (!activeButton) return;
+        const idleLabel = activeButton.dataset.idleLabel || activeButton.textContent.trim();
+        activeButton.dataset.idleLabel = idleLabel;
+
+        activeButton.classList.remove('is-speech-playing', 'is-speech-paused');
+        if (speechState === 'playing') {
+            activeButton.textContent = activeButton.dataset.pauseLabel || '⏸️ Jeda';
+            activeButton.classList.add('is-speech-playing');
+            activeButton.setAttribute('aria-pressed', 'true');
+            ensureStopButton(activeButton);
+        } else if (speechState === 'paused') {
+            activeButton.textContent = activeButton.dataset.resumeLabel || '▶️ Lanjutkan';
+            activeButton.classList.add('is-speech-paused');
+            activeButton.setAttribute('aria-pressed', 'true');
+            ensureStopButton(activeButton);
+        } else {
+            activeButton.textContent = idleLabel;
+            activeButton.removeAttribute('aria-pressed');
+            removeStopButton();
+        }
+    }
+
+    function resetSpeechState(notifyEnd) {
+        clearPauseFallbackTimer();
+        const endedCallback = notifyEnd ? activeCallbacks.onEnd : null;
+        const prevButton = activeButton;
+
+        speechState = 'idle';
+        activeText = '';
+        lastCharIndex = 0;
+        baseCharOffset = 0;
+        usedCancelPause = false;
+        activeCallbacks = {};
+
+        if (prevButton) {
+            syncActiveButtonUI();
+            activeButton = null;
+        } else {
+            removeStopButton();
+        }
+
+        if (typeof endedCallback === 'function') {
+            endedCallback();
+        }
+    }
+
+    /**
+     * Find a clean word boundary at or slightly before the last spoken character
+     * so cancel-based pause/resume continues smoothly on browsers without native pause().
+     */
+    function findWordStart(text, index) {
+        if (!text || index <= 0) return 0;
+        if (index >= text.length) return text.length;
+        let i = index;
+        while (i > 0 && !/\s/.test(text[i - 1])) {
+            i--;
+        }
+        return i;
+    }
+
+    function startUtterance(textFragment, offset, sessionId) {
+        const utter = new SpeechSynthesisUtterance(textFragment);
         utter.lang = 'id-ID';
         utter.rate = 0.95;
         utter.pitch = 1.1;
@@ -98,23 +201,181 @@
         const idVoice = voices.find((v) => v.lang && v.lang.toLowerCase().startsWith('id'));
         if (idVoice) utter.voice = idVoice;
 
-        utter.onstart = () => { if (onStart) onStart(); };
-        utter.onend = () => { if (onEnd) onEnd(); };
-        utter.onerror = () => { if (onEnd) onEnd(); };
+        utter.onstart = () => {
+            if (sessionId !== speechSessionId) return;
+            speechState = 'playing';
+            syncActiveButtonUI();
+            if (typeof activeCallbacks.onStart === 'function') {
+                activeCallbacks.onStart();
+            }
+        };
+
+        utter.onboundary = (event) => {
+            if (sessionId !== speechSessionId) return;
+            if (typeof event.charIndex === 'number') {
+                lastCharIndex = offset + event.charIndex;
+            }
+        };
+
+        utter.onend = () => {
+            if (sessionId !== speechSessionId) return;
+            if (speechState === 'paused') return;
+            resetSpeechState(true);
+        };
+
+        utter.onerror = () => {
+            if (sessionId !== speechSessionId) return;
+            if (speechState === 'paused') return;
+            resetSpeechState(true);
+        };
+
         global.speechSynthesis.speak(utter);
     }
 
+    function speak(text, onStart, onEnd, buttonEl) {
+        if (isMuted() || !('speechSynthesis' in global) || !text) {
+            stopSpeech();
+            if (typeof onEnd === 'function') onEnd();
+            return false;
+        }
+
+        stopSpeech();
+
+        speechSessionId += 1;
+        const sessionId = speechSessionId;
+        activeText = String(text);
+        lastCharIndex = 0;
+        baseCharOffset = 0;
+        usedCancelPause = false;
+        activeCallbacks = { onStart, onEnd };
+        activeButton = buttonEl || null;
+
+        if (activeButton && !activeButton.dataset.idleLabel) {
+            activeButton.dataset.idleLabel = activeButton.textContent.trim();
+        }
+
+        speechState = 'playing';
+        syncActiveButtonUI();
+        startUtterance(activeText, 0, sessionId);
+        return true;
+    }
+
+    function pauseSpeech() {
+        if (!('speechSynthesis' in global) || speechState !== 'playing') return false;
+
+        clearPauseFallbackTimer();
+        speechState = 'paused';
+        usedCancelPause = false;
+        syncActiveButtonUI();
+
+        try {
+            global.speechSynthesis.pause();
+        } catch (err) {
+            // Handled by fallback below
+        }
+
+        const sessionAtPause = speechSessionId;
+        pauseFallbackTimer = setTimeout(() => {
+            if (sessionAtPause !== speechSessionId || speechState !== 'paused') return;
+            // Some mobile browsers (e.g. Android Chrome) ignore speechSynthesis.pause().
+            if (!global.speechSynthesis.paused && global.speechSynthesis.speaking) {
+                usedCancelPause = true;
+                speechSessionId += 1; // Ignore onend triggered by cancel()
+                global.speechSynthesis.cancel();
+            }
+        }, 120);
+
+        return true;
+    }
+
+    function resumeSpeech() {
+        if (!('speechSynthesis' in global) || speechState !== 'paused') return false;
+        if (isMuted()) {
+            stopSpeech();
+            return false;
+        }
+
+        clearPauseFallbackTimer();
+
+        if (!usedCancelPause && global.speechSynthesis.paused) {
+            speechState = 'playing';
+            syncActiveButtonUI();
+            global.speechSynthesis.resume();
+            return true;
+        }
+
+        // Re-speak remaining text from the nearest word boundary
+        const resumeAt = findWordStart(activeText, lastCharIndex);
+        const remaining = activeText.slice(resumeAt).trimStart();
+        if (!remaining) {
+            resetSpeechState(true);
+            return false;
+        }
+
+        const adjustedOffset = activeText.length - remaining.length;
+        baseCharOffset = adjustedOffset;
+        lastCharIndex = adjustedOffset;
+        usedCancelPause = false;
+        speechSessionId += 1;
+        const sessionId = speechSessionId;
+
+        global.speechSynthesis.cancel();
+        speechState = 'playing';
+        syncActiveButtonUI();
+        startUtterance(remaining, adjustedOffset, sessionId);
+        return true;
+    }
+
     function stopSpeech() {
+        speechSessionId += 1;
+        clearPauseFallbackTimer();
         if ('speechSynthesis' in global) {
             global.speechSynthesis.cancel();
         }
+        resetSpeechState(false);
     }
+
+    /**
+     * Play, pause, or resume narration bound to a specific trigger button.
+     */
+    function toggleSpeech(btn, textOrGetter, options) {
+        const opts = options || {};
+        if (!btn) return false;
+
+        if (!btn.dataset.idleLabel) {
+            btn.dataset.idleLabel = btn.textContent.trim();
+        }
+
+        if (activeButton === btn) {
+            if (speechState === 'playing') {
+                return pauseSpeech();
+            }
+            if (speechState === 'paused') {
+                return resumeSpeech();
+            }
+        }
+
+        const text = typeof textOrGetter === 'function' ? textOrGetter() : textOrGetter;
+        if (!text) return false;
+
+        return speak(text, opts.onStart, opts.onEnd, btn);
+    }
+
+    function getSpeechState() {
+        return speechState;
+    }
+
+    global.addEventListener('pagehide', stopSpeech);
 
     global.EductiveAudio = {
         isMuted,
         setMuted,
         sfx,
         speak,
+        pauseSpeech,
+        resumeSpeech,
         stopSpeech,
+        toggleSpeech,
+        getSpeechState,
     };
 })(window);

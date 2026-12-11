@@ -351,9 +351,13 @@ document.addEventListener('DOMContentLoaded', () => {
         if (nearStation) openStation(nearStation);
     });
 
-    document.getElementById('roomGuideVoiceBtn').addEventListener('click', () => {
+    const roomGuideBtn = document.getElementById('roomGuideVoiceBtn');
+    roomGuideBtn.addEventListener('click', () => {
         EductiveAudio.sfx.pop();
-        EductiveAudio.speak('Selamat datang di room permainan EDUCTIVE. Ketuk lantai room atau tekan tombol arah untuk menggerakkan chibimu ke area mewarnai, puzzle, kuis, dan pilah sampah.');
+        EductiveAudio.toggleSpeech(
+            roomGuideBtn,
+            'Selamat datang di room permainan EDUCTIVE. Ketuk lantai room atau tekan tombol arah untuk menggerakkan chibimu ke area mewarnai, puzzle, kuis, dan pilah sampah.'
+        );
     });
 
     let lastTs = performance.now();

@@ -283,6 +283,28 @@ a:focus-visible {
     border-radius: 12px;
 }
 
+/* Speech Narration Play / Pause / Stop Controls */
+.btn-kid.is-speech-playing {
+    background: var(--accent-sun-soft);
+    color: var(--accent-sun-text);
+    border: 2px solid var(--accent-sun);
+}
+
+.btn-kid.is-speech-paused {
+    background: var(--accent-mint-soft);
+    color: var(--accent-mint-text);
+    border: 2px solid var(--accent-mint);
+}
+
+.btn-speech-stop {
+    min-width: 42px;
+    padding-left: 10px;
+    padding-right: 10px;
+    background: var(--accent-coral-soft);
+    color: var(--text-main);
+    border: 2px solid var(--accent-coral);
+}
+
 /* Main Layout & Footer */
 .kids-container {
     width: 100%;

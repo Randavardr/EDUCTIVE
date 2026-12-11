@@ -165,16 +165,22 @@ document.addEventListener('DOMContentLoaded', () => {
     document.getElementById('heroJumpBtn').addEventListener('click', () => heroChibi.celebrate());
     document.getElementById('heroIdleBtn').addEventListener('click', () => heroChibi.setState('idle'));
 
-    document.getElementById('greetVoiceBtn').addEventListener('click', () => {
+    const greetBtn = document.getElementById('greetVoiceBtn');
+    greetBtn.addEventListener('click', () => {
         EductiveAudio.sfx.pop();
-        heroChibi.celebrate(2200);
-        EductiveAudio.speak('Halo teman! Selamat datang di EDUCTIVE. Ayo atur karakter chibimu dan lihat daftar kegiatan seru hari ini!');
+        EductiveAudio.toggleSpeech(
+            greetBtn,
+            'Halo teman! Selamat datang di EDUCTIVE. Ayo atur karakter chibimu dan lihat daftar kegiatan seru hari ini!',
+            {
+                onStart: () => heroChibi.celebrate(2200),
+            }
+        );
     });
 
     document.querySelectorAll('.listen-act-btn').forEach((btn) => {
         btn.addEventListener('click', () => {
             EductiveAudio.sfx.pop();
-            EductiveAudio.speak(btn.dataset.narration || '');
+            EductiveAudio.toggleSpeech(btn, btn.dataset.narration || '');
         });
     });
 
